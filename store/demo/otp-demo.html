@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trang demo — kiểm tra OTP Autofill</title>
+<style>
+  :root { --blue:#2563eb; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    padding: 32px 16px; background: #f3f4f6; color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .card {
+    width: 100%; max-width: 420px; background: #fff; border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(17,24,39,.08); padding: 28px;
+  }
+  h1 { font-size: 19px; margin: 0 0 6px; }
+  p.sub { color: var(--muted); margin: 0 0 22px; font-size: 13px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  input.code {
+    width: 100%; padding: 12px 14px; font: 600 20px/1.2 ui-monospace, Consolas, monospace;
+    letter-spacing: .22em; text-align: center; border: 1px solid var(--line);
+    border-radius: 9px; background: #fafafa;
+  }
+  input.code:focus { outline: 2px solid var(--blue); outline-offset: 1px; background: #fff; }
+  .boxes { display: flex; gap: 8px; }
+  .boxes input {
+    width: 100%; padding: 12px 0; text-align: center;
+    font: 600 20px/1.2 ui-monospace, Consolas, monospace;
+    border: 1px solid var(--line); border-radius: 9px; background: #fafafa;
+  }
+  .boxes input:focus { outline: 2px solid var(--blue); outline-offset: 1px; background: #fff; }
+  button {
+    width: 100%; margin-top: 18px; padding: 11px; border: 0; border-radius: 9px;
+    background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .switch { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .switch label { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 0; }
+  .result { margin-top: 14px; font-size: 13px; min-height: 20px; color: #15803d; }
+  .hint { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Xác minh đăng nhập</h1>
+    <p class="sub">Trang giả lập để thử extension và chụp ảnh store. Không gửi dữ liệu đi đâu.</p>
+
+    <form id="form" autocomplete="off">
+      <div id="singleWrap">
+        <label for="otp">Mã xác thực</label>
+        <input class="code" id="otp" name="otp" autocomplete="one-time-code"
+               inputmode="numeric" maxlength="6" placeholder="······" />
+      </div>
+
+      <div id="boxesWrap" hidden>
+        <label>Mã xác thực (6 ô)</label>
+        <div class="boxes">
+          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 1" />
+          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 2" />
+          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 3" />
+          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 4" />
+          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 5" />
+          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 6" />
+        </div>
+      </div>
+
+      <button type="submit">Xác nhận</button>
+      <div class="result" id="result"></div>
+    </form>
+
+    <div class="switch">
+      <label><input type="checkbox" id="toggleBoxes" /> Dùng kiểu 6 ô riêng lẻ</label>
+      <div class="hint">Bấm vào ô mã, rồi bấm Alt + Shift + O.</div>
+    </div>
+  </main>
+
+<script>
+  const form = document.getElementById("form");
+  const singleWrap = document.getElementById("singleWrap");
+  const boxesWrap = document.getElementById("boxesWrap");
+  const result = document.getElementById("result");
+  const toggle = document.getElementById("toggleBoxes");
+
+  toggle.addEventListener("change", () => {
+    singleWrap.hidden = toggle.checked;
+    boxesWrap.hidden = !toggle.checked;
+    result.textContent = "";
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    let value = "";
+    if (toggle.checked) {
+      value = Array.from(boxesWrap.querySelectorAll("input")).map((i) => i.value).join("");
+    } else {
+      value = document.getElementById("otp").value;
+    }
+    result.textContent = value
+      ? "Đã nhận mã: " + value + " (demo — không xác thực thật)"
+      : "Chưa có mã trong ô nhập.";
+  });
+</script>
+</body>
+</html>

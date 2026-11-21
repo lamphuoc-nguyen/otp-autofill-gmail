@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chính sách quyền riêng tư — OTP Autofill cho Gmail</title>
+<style>
+  :root { --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --blue:#2563eb; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 20px 80px;
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink); background: #fff;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 34px 0 10px; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border: 1px solid var(--line); vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; }
+  code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  ul { padding-left: 22px; }
+  a { color: var(--blue); }
+  .note { border-left: 3px solid var(--blue); background: #eff6ff; padding: 12px 16px; border-radius: 0 8px 8px 0; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Chính sách quyền riêng tư</h1>
+<p class="meta">Extension “OTP Autofill cho Gmail” · Cập nhật: 22/11/2026</p>
+
+<p>
+  Tài liệu này giải thích extension <b>OTP Autofill cho Gmail</b> (“extension”) truy cập, sử dụng
+  và bảo vệ dữ liệu của bạn như thế nào. Extension được thiết kế để chạy hoàn toàn trên máy của
+  bạn: <b>không có máy chủ của nhà phát triển</b>, không có tài khoản dịch vụ, không có cơ sở dữ liệu
+  thu thập dữ liệu người dùng.
+</p>
+
+<h2>1. Dữ liệu extension truy cập</h2>
+<table>
+  <tr><th>Dữ liệu</th><th>Mục đích</th><th>Cách xử lý</th></tr>
+  <tr>
+    <td>Địa chỉ email tài khoản Google và mã truy cập (OAuth token)</td>
+    <td>Xác định bạn đang đăng nhập tài khoản nào và gọi Gmail API thay mặt bạn</td>
+    <td>Token do trình duyệt quản lý (<code>chrome.identity</code>); email được lưu cục bộ để hiển thị trong popup</td>
+  </tr>
+  <tr>
+    <td>Nội dung thư trong Gmail (tiêu đề, người gửi, nội dung văn bản) — chỉ trong khoảng thời gian bạn chọn, mặc định 5 phút gần nhất</td>
+    <td>Tìm và tách mã OTP</td>
+    <td>Đọc trong bộ nhớ, dùng để tìm mã rồi <b>xoá ngay</b>. Không lưu, không ghi log, không gửi đi đâu</td>
+  </tr>
+  <tr>
+    <td>Mã OTP tìm được</td>
+    <td>Điền vào ô nhập trên trang bạn đang mở và/hoặc sao chép vào clipboard</td>
+    <td>Chỉ tồn tại trong bộ nhớ của popup; biến mất khi popup đóng</td>
+  </tr>
+  <tr>
+    <td>Cài đặt extension (thời gian tìm kiếm, bộ lọc)</td>
+    <td>Ghi nhớ tuỳ chọn của bạn</td>
+    <td>Lưu cục bộ bằng <code>chrome.storage.local</code>, không đồng bộ lên máy chủ nào</td>
+  </tr>
+</table>
+
+<h2>2. Dữ liệu extension KHÔNG làm</h2>
+<ul>
+  <li>Không gửi nội dung email, mã OTP hay địa chỉ email tới máy chủ của nhà phát triển hoặc bên thứ ba.</li>
+  <li>Không bán, không chia sẻ, không dùng dữ liệu cho quảng cáo hay xác định điểm tín dụng.</li>
+  <li>Không đọc thư ngoài khoảng thời gian bạn cấu hình.</li>
+  <li>Không theo dõi lịch sử duyệt web, không chèn quảng cáo, không tải mã từ xa.</li>
+</ul>
+
+<h2>3. Bên thứ ba</h2>
+<p>
+  Extension chỉ giao tiếp với các dịch vụ của Google mà bạn đã cấp quyền:
+</p>
+<ul>
+  <li><code>gmail.googleapis.com</code> — Gmail API, quyền <code>gmail.readonly</code> (chỉ đọc).</li>
+  <li><code>oauth2.googleapis.com</code> — dùng để thu hồi token khi bạn bấm “Đăng xuất”.</li>
+</ul>
+<p>
+  Việc xử lý dữ liệu phía Google tuân theo
+  <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Chính sách quyền riêng tư của Google</a>.
+  Extension không sử dụng dịch vụ phân tích, không SDK quảng cáo, không dịch vụ bên thứ ba nào khác.
+</p>
+
+<h2>4. Lưu trữ và xoá dữ liệu</h2>
+<ul>
+  <li>Không có dữ liệu nào được lưu trên máy chủ, vì không tồn tại máy chủ.</li>
+  <li>Dữ liệu cục bộ duy nhất là email tài khoản và cài đặt; gỡ extension sẽ xoá toàn bộ.</li>
+  <li>Bấm “Đăng xuất” trong extension để thu hồi token ngay lập tức.</li>
+  <li>Thu hồi quyền bất cứ lúc nào tại
+    <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">myaccount.google.com/permissions</a>.</li>
+</ul>
+
+<h2>5. Bảo mật</h2>
+<p>
+  Extension yêu cầu đúng một quyền Gmail ở mức chỉ đọc. Token được lưu trong kho token bảo vệ của
+  trình duyệt, không nằm trong mã nguồn hay tệp cấu hình. Mã OTP không bao giờ được ghi ra đĩa.
+</p>
+<div class="note">
+  Lưu ý: extension tự động điền mã vào ô nhập của trang web bạn đang mở. Chỉ sử dụng extension trên
+  các trang bạn tin cậy, giống như khi bạn tự dán mã OTP vào trang đó.
+</div>
+
+<h2>6. Trẻ em</h2>
+<p>Extension không hướng tới người dùng dưới 13 tuổi và không cố ý thu thập dữ liệu của trẻ em.</p>
+
+<h2>7. Thay đổi chính sách</h2>
+<p>
+  Nếu chính sách thay đổi, phiên bản mới sẽ được công bố tại chính URL này và cập nhật ngày ở đầu
+  trang. Thay đổi quan trọng sẽ được ghi trong phần mô tả phiên bản trên cửa hàng ứng dụng.
+</p>
+
+<h2>8. Liên hệ</h2>
+<p>
+  Câu hỏi về quyền riêng tư: <a href="mailto:YOUR_EMAIL@example.com">YOUR_EMAIL@example.com</a>
+</p>
+
+<hr />
+<p class="meta" lang="en">
+  <b>English summary.</b> OTP Autofill for Gmail reads recent messages (default: last 5 minutes) from
+  the signed-in user's Gmail account via the Gmail API with the read-only scope, solely to extract a
+  one-time password and fill it into the current page. Message content and OTPs are processed in
+  memory, never stored, and never transmitted to the developer or any third party. There is no
+  developer server. The only locally persisted data are the account email address and user settings,
+  stored with <code>chrome.storage.local</code> and removed when the extension is uninstalled. Users
+  can revoke access at any time from the extension or at
+  <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
+  Contact: YOUR_EMAIL@example.com.
+</p>
+
+</main>
+</body>
+</html>

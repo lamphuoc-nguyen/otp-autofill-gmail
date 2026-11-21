@@ -1,0 +1,158 @@
+# OTP Autofill cho Gmail
+
+Lấy mã OTP mới nhất trong **Gmail của chính bạn** rồi tự điền vào ô nhập trên trang đang mở.
+Chạy trên Chrome và Edge (Manifest V3). Không có máy chủ, không lưu mã, không gửi dữ liệu đi đâu.
+
+Bản 2.0 chuyển từ "Apps Script + secret token" sang **Google OAuth từng người dùng**, nên có thể
+đóng gói và nộp lên Chrome Web Store / Edge Add-ons.
+
+```
+E:\OTPgetter\
+├── extension\                 ← thư mục nạp vào trình duyệt / nội dung gói .zip
+│   ├── manifest.json
+│   ├── background.js          ← OAuth token + Gmail API + tách mã OTP
+│   ├── shared.js              ← đăng nhập / đăng xuất
+│   ├── popup.html · popup.js  ← giao diện chính + logic điền mã
+│   ├── options.html · options.js
+│   └── icons\                 ← 16/32/48/128 PNG (sinh bằng tools/gen-icons.mjs)
+├── store\
+│   ├── listing-vi.md · listing-en.md
+│   ├── permissions.md         ← giải trình quyền + bảng Data usage
+│   ├── privacy-policy.html    ← tải lên hosting công khai khi nộp store
+│   ├── submission-checklist.md← ★ đọc cái này trước khi publish
+│   └── demo\otp-demo.html     ← trang giả lập để thử và chụp screenshot
+├── tools\
+│   ├── gen-key.mjs            ← tạo khoá + extension ID cố định
+│   ├── gen-icons.mjs
+│   └── build.ps1              ← đóng gói .zip
+├── keys\                      ← KHOÁ RIÊNG, không commit, phải sao lưu
+├── apps-script\Code.gs        ← bản v1 (chỉ còn để tham khảo)
+└── gmail-otp-personal\        ← bản v1, chỉ có trên máy (không đưa lên repo)
+```
+
+---
+
+## Thay đổi so với bản 1.0
+
+| | v1.0 (Apps Script) | v2.0 (OAuth) |
+|---|---|---|
+| Xác thực | `SECRET_KEY` hard-code trong `popup.js` | OAuth của từng người dùng, token do trình duyệt giữ |
+| Dữ liệu đi qua | Apps Script Web App (`script.google.com`, quyền "Anyone") | Chỉ `gmail.googleapis.com` |
+| Cài đặt cho người mới | Deploy script, dán URL + secret | Bấm đăng nhập Google |
+| Publish store | Không được (ai cũng đọc được mã nếu lộ token) | Được, sau khi qua xác minh OAuth |
+| Quyền Gmail | Toàn bộ hộp thư qua Apps Script | `gmail.readonly`, chỉ đọc |
+
+Phần lõi giữ nguyên và vẫn tốt: nhận diện ô OTP (kể cả dãy 6 ô), điền được với React/Vue, chấm
+điểm ứng viên để không bắt nhầm năm/giá tiền/mã giảm giá.
+
+---
+
+## Phần 1 — Tạo OAuth client (làm một lần)
+
+Extension đã có **extension ID cố định**: `odkafeindiambcbpjgjclphcaipfdoen`
+(suy ra từ trường `key` trong `manifest.json`). Nhờ vậy một client ID dùng được cho cả Chrome,
+Edge và bản dev trên máy.
+
+1. Mở <https://console.cloud.google.com> → **New Project** → tên `OTP Autofill`.
+2. **APIs & Services → Library** → **Gmail API** → **Enable**.
+3. **APIs & Services → OAuth consent screen**:
+   - User type **External** → điền tên app, email hỗ trợ, email liên hệ.
+   - **Scopes** → thêm `https://www.googleapis.com/auth/gmail.readonly`.
+   - **Test users** → thêm địa chỉ Gmail bạn dùng để thử.
+4. **Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Chrome Extension**
+   - **Item ID**: `odkafeindiambcbpjgjclphcaipfdoen`
+5. Copy Client ID, dán vào `extension/manifest.json`:
+
+```json
+"oauth2": {
+  "client_id": "1234567890-abcdef.apps.googleusercontent.com",
+  "scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+}
+```
+
+> Chưa có sẵn client ID thì extension vẫn cài được nhưng bấm đăng nhập sẽ báo lỗi client ID —
+> đó là dấu hiệu bạn chưa làm bước này.
+
+## Phần 2 — Nạp và chạy thử
+
+1. `chrome://extensions` (hoặc `edge://extensions`) → bật **Developer mode** → **Load unpacked**
+   → chọn thư mục `extension`.
+2. Bấm icon extension → **Đăng nhập bằng Google** → chọn tài khoản → **Cho phép**.
+3. Mở `store/demo/otp-demo.html` để thử.
+4. Gửi cho chính mình một email có nội dung `Mã xác thực của bạn là 123456`.
+5. Trong vòng 5 phút: bấm vào ô mã trên trang demo → **Alt + Shift + O**.
+
+Mã phải được điền vào ô, đồng thời nằm trong clipboard.
+
+## Phần 3 — Dùng hằng ngày
+
+1. Bấm vào ô nhập mã trên trang web (không bắt buộc với trang có `autocomplete="one-time-code"`).
+2. Bấm **Alt + Shift + O** hoặc icon extension.
+3. Mã được điền + copy. Trang chặn chèn script (chrome://, edge://, PDF, store) thì bấm **Ctrl + V**.
+
+Cài đặt (icon chuột phải → **Options**, hoặc link *Cài đặt* trong popup):
+thời gian tìm 1–60 phút (mặc định 5), chỉ tìm trong Hộp thư đến, thêm điều kiện Gmail,
+nút **Thử lấy mã ngay**, đăng xuất.
+
+## Phần 4 — Đóng gói và publish
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
+```
+
+Ra `dist/otp-autofill-gmail-2.0.0.zip` — nộp cùng một tệp cho cả hai store.
+
+Hướng dẫn đầy đủ từng bước (đăng ký tài khoản dev, listing, screenshot, Data usage, thời gian
+duyệt): **`store/submission-checklist.md`**.
+
+Ba mức phát hành, chọn theo nhu cầu:
+
+| Mức | Cần gì | Phù hợp |
+|---|---|---|
+| Chỉ bạn dùng | OAuth client ở chế độ Testing, thêm email vào Test users | Dùng cá nhân, 0đ, 30 phút |
+| ≤ 100 người | Như trên, thêm từng email vào Test users | Nhóm nhỏ, nội bộ |
+| Công khai | Tài khoản dev store + Google OAuth verification + CASA Tier 2 | Phát hành rộng |
+
+> ⚠️ `gmail.readonly` là **restricted scope**. Muốn phát hành công khai, Google bắt buộc xác minh
+> OAuth và đánh giá bảo mật CASA hằng năm (tốn phí, 2–8 tuần). Ở chế độ Testing, refresh token hết
+> hạn sau 7 ngày nên khoảng mỗi tuần phải đăng nhập lại. Chi tiết ở `store/submission-checklist.md`.
+
+---
+
+## Quyền riêng tư
+
+- Chỉ một quyền Gmail: `gmail.readonly`. Không gửi, sửa, xoá thư.
+- Nội dung thư và mã OTP xử lý trong bộ nhớ, không ghi đĩa, không ghi log, không gửi cho ai.
+- Dữ liệu lưu cục bộ duy nhất: email tài khoản + cài đặt (`chrome.storage.local`).
+- Đăng xuất là thu hồi token ngay; hoặc thu hồi tại <https://myaccount.google.com/permissions>.
+- Chính sách đầy đủ: `store/privacy-policy.html`.
+
+## Bảo mật khoá
+
+`keys/extension-key.pem` là khoá ký extension. Mất khoá = mất extension ID = phải tạo OAuth client
+mới và toàn bộ người dùng cũ không nhận được cập nhật. Sao lưu ở nơi an toàn, **không** commit,
+**không** đưa vào tệp zip.
+
+## Khắc phục nhanh
+
+| Thông báo / hiện tượng | Nguyên nhân & cách sửa |
+|---|---|
+| `bad client id` khi đăng nhập | `client_id` trong manifest chưa đúng, hoặc chưa reload extension sau khi sửa manifest |
+| `Gmail API chưa bật cho OAuth client` | Chưa **Enable** Gmail API trong Google Cloud Console |
+| `Tài khoản chưa cấp quyền đọc Gmail` | Scope bị bỏ khi consent → Đăng xuất rồi đăng nhập lại, chọn **Cho phép** |
+| `Không có mã OTP mới trong 5 phút qua` | Thư cũ hơn cửa sổ thời gian → tăng trong Cài đặt; hoặc thư nằm ngoài hộp thư đến và đang bật *Chỉ hộp thư đến* |
+| Đăng nhập lại mỗi tuần | Đúng hành vi của OAuth app ở chế độ **Testing** (refresh token 7 ngày) |
+| Không điền được, chỉ copy | Trang hệ thống (chrome://, edge://, PDF, store) không cho chèn script → Ctrl+V |
+| Popup báo lỗi mạng | Gmail API không truy cập được: kiểm tra mạng/proxy/firewall |
+| Ô OTP là `contenteditable` hoặc nằm trong shadow DOM | Chưa hỗ trợ — copy mã rồi dán tay |
+
+## Ghi chú về bản 1.0
+
+`apps-script/Code.gs` và thư mục `gmail-otp-personal/` được giữ nguyên làm tham khảo. Bản đó dùng
+secret token dùng chung, **không nên publish** và không còn được cập nhật.
+
+Thư mục `gmail-otp-personal/` **không được đưa lên git** vì `popup.js` và `Code.gs` trong đó chứa
+`SECRET_KEY` và URL deployment thật (xem `.gitignore`). Nếu hai giá trị đó từng bị chia sẻ ở đâu,
+hãy vào Apps Script → **Deploy → Manage deployments** → tạo deployment mới với token khác, rồi xoá
+deployment cũ.

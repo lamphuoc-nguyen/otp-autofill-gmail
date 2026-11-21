@@ -1,0 +1,9 @@
+# Khoá ký extension — KHÔNG commit
+keys/
+dist/
+*.crx
+*.pem
+
+# Bản v1 (Apps Script): chứa SECRET_KEY thật trong popup.js/Code.gs.
+# Giữ trên máy, không đưa lên repo.
+gmail-otp-personal/

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cài đặt — OTP Autofill cho Gmail</title>
+  <style>
+    :root { --blue: #2563eb; --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --ok: #15803d; --err: #b91c1c; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 60px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #f9fafb;
+      font-size: 14px;
+    }
+    main { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 24px; font-size: 13px; }
+    section {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 14px; }
+    label.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    label.row span.name { font-weight: 500; }
+    label.row span.hint { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+    input[type="number"], input[type="text"] {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font: inherit;
+      width: 90px;
+    }
+    input[type="text"] { width: 100%; }
+    input[type="checkbox"] { width: 18px; height: 18px; }
+    .full { display: block; }
+    .full span.name { display: block; margin-bottom: 6px; }
+    button {
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    #saveStatus { color: var(--ok); font-size: 13px; }
+    #saveStatus.error { color: var(--err); }
+    .account { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .email { font-weight: 600; }
+    .note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    #testResult { margin-top: 12px; font-size: 13px; line-height: 1.5; }
+    #testResult.error { color: var(--err); }
+    #testResult.ok { color: var(--ok); }
+    code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>OTP Autofill cho Gmail</h1>
+  <p class="sub">Extension đọc Gmail bằng chính quyền của tài khoản bạn đăng nhập. Không có máy chủ trung gian.</p>
+
+  <section>
+    <h2>Tài khoản</h2>
+    <div class="account">
+      <div>
+        <div class="email" id="accountEmail">Chưa đăng nhập</div>
+        <div class="note" id="accountNote">Bấm vào icon extension để đăng nhập.</div>
+      </div>
+      <button class="ghost" id="signOutBtn" type="button" hidden>Đăng xuất</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tìm mã</h2>
+    <label class="row">
+      <span class="name">Cửa sổ thời gian
+        <span class="hint">Chỉ lấy thư trong N phút gần nhất (1–60).</span>
+      </span>
+      <input type="number" id="lookback" min="1" max="60" step="1" />
+    </label>
+    <label class="row">
+      <span class="name">Chỉ hộp thư đến
+        <span class="hint">Bật nếu muốn bỏ qua thư đã lưu trữ / gắn nhãn.</span>
+      </span>
+      <input type="checkbox" id="inboxOnly" />
+    </label>
+    <label class="full">
+      <span class="name">Điều kiện Gmail bổ sung (tuỳ chọn)
+        <span class="hint">Cú pháp tìm kiếm Gmail, ví dụ: <code>from:no-reply@shop.com</code></span>
+      </span>
+      <input type="text" id="extraQuery" placeholder="from:example.com" />
+    </label>
+    <div class="actions" style="margin-top:16px">
+      <button id="saveBtn" type="button">Lưu cài đặt</button>
+      <button class="ghost" id="testBtn" type="button">Thử lấy mã ngay</button>
+      <span id="saveStatus"></span>
+    </div>
+    <div id="testResult"></div>
+  </section>
+
+  <section>
+    <h2>Quyền riêng tư</h2>
+    <p class="note">
+      Extension chỉ gửi yêu cầu tới <code>gmail.googleapis.com</code> bằng token của chính bạn, với quyền
+      <code>gmail.readonly</code>. Mã OTP và nội dung thư <b>không</b> được lưu, không gửi đi đâu, và bị xoá khỏi
+      bộ nhớ ngay khi popup đóng. Cài đặt được lưu cục bộ bằng <code>chrome.storage.local</code>.
+      Bạn có thể thu hồi quyền bất cứ lúc nào bằng nút Đăng xuất hoặc tại
+      <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">myaccount.google.com/permissions</a>.
+    </p>
+  </section>
+</main>
+<script src="shared.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

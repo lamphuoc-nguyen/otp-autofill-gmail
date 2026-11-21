@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --ink: #111827;
+      --muted: #6b7280;
+      --ok: #15803d;
+      --err: #b91c1c;
+      --line: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      width: 300px;
+      margin: 0;
+      padding: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .account {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+    .account .email {
+      color: var(--muted);
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .account button {
+      flex: none;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 2px 0;
+      text-decoration: underline;
+    }
+    .account button:hover { color: var(--err); }
+    .primary {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+    }
+    .primary:hover { background: var(--blue-dark); }
+    .primary:disabled { opacity: 0.6; cursor: default; }
+    .code {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px dashed var(--blue);
+      border-radius: 8px;
+      background: #eff6ff;
+      text-align: center;
+      font: 700 24px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+    }
+    #status {
+      margin-top: 10px;
+      line-height: 1.45;
+      color: #374151;
+      word-break: break-word;
+    }
+    #status.error { color: var(--err); }
+    #status.ok { color: var(--ok); }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .footer a { color: var(--blue); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="account">
+    <span class="email" id="account">Chưa đăng nhập</span>
+    <button id="signOutBtn" type="button" hidden>Đăng xuất</button>
+  </div>
+
+  <button class="primary" id="fetchBtn" type="button">Lấy &amp; điền mã OTP</button>
+
+  <div class="code" id="code" hidden title="Bấm để copy"></div>
+  <div id="status">Đang tải...</div>
+
+  <div class="footer">
+    <span>Alt + Shift + O</span>
+    <a href="#" id="optionsLink">Cài đặt</a>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

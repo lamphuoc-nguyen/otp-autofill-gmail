@@ -1,0 +1,159 @@
+# Checklist nộp store — từ máy bạn tới khi extension được duyệt
+
+Tài liệu này đi theo đúng thứ tự thực hiện. Đọc mục 0 trước: có một cửa ải **bắt buộc** với quyền
+Gmail mà bạn cần biết trước khi bỏ tiền và thời gian.
+
+---
+
+## 0. Ba con đường — chọn trước khi bắt đầu
+
+| Đường | Ai dùng được | Cần gì | Thời gian | Chi phí |
+|---|---|---|---|---|
+| **A. Chỉ mình bạn** (khuyến nghị để bắt đầu) | 1 tài khoản Gmail | OAuth client ở chế độ **Testing**, thêm email bạn vào Test users | ~30 phút | 0đ |
+| **B. Phát nội bộ ≤ 100 người** | Tối đa 100 tài khoản | Như A, thêm từng email vào Test users | ~1 giờ | 0đ |
+| **C. Publish công khai** | Không giới hạn | Tài khoản dev store + **Google OAuth verification + CASA** | 2–8 tuần | $5 (Chrome) + phí CASA |
+
+**Cửa ải ở đường C:** `gmail.readonly` là *restricted scope*. Google bắt buộc xác minh ứng dụng
+(OAuth verification) **và** đánh giá bảo mật CASA Tier 2 hằng năm trước khi cho phép người dùng
+ngoài danh sách test dùng. Không có cách lách hợp lệ. Phí CASA tuỳ nhà cung cấp, thường vài trăm
+đến vài nghìn USD mỗi năm; thời gian xác minh 2–8 tuần. Nếu bạn chỉ cần dùng cho mình, hãy dừng ở
+đường A — mọi thứ đã chạy được, chỉ là chưa public.
+
+Ngoài ra, ở chế độ Testing Google giới hạn **refresh token 7 ngày**: khoảng mỗi tuần bạn sẽ phải
+bấm đăng nhập lại một lần. Đây là hành vi của Google, không phải lỗi extension.
+
+---
+
+## 1. Chuẩn bị một lần
+
+- [ ] Cài Node.js ≥ 18 (đã có: `node -v`).
+- [ ] `keys/` đã được tạo (chạy `node tools/gen-key.mjs` nếu chưa). **Sao lưu `keys/extension-key.pem`** —
+      mất khoá thì không thể cập nhật extension với cùng ID.
+- [ ] Extension ID cố định: `odkafeindiambcbpjgjclphcaipfdoen`
+      (suy ra từ `key` trong `manifest.json`; giống nhau trên Chrome và Edge).
+- [ ] Đã tạo icon: `extension/icons/icon{16,32,48,128}.png`.
+
+## 2. Tạo OAuth client (làm trước khi nộp store)
+
+1. Mở <https://console.cloud.google.com> → **New Project** → đặt tên `OTP Autofill`.
+2. **APIs & Services → Library** → tìm **Gmail API** → **Enable**.
+3. **APIs & Services → OAuth consent screen**:
+   - User type: **External** → Create.
+   - App name, User support email, Developer contact email.
+   - **Scopes → Add or remove scopes** → thêm `https://www.googleapis.com/auth/gmail.readonly`.
+   - **Audience / Test users** → thêm email Gmail bạn sẽ dùng.
+4. **Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Chrome Extension**.
+   - **Item ID**: `odkafeindiambcbpjgjclphcaipfdoen`
+   - Name: `OTP Autofill`.
+5. Copy **Client ID** → dán vào `extension/manifest.json`:
+
+```json
+"oauth2": {
+  "client_id": "1234567890-abcdef.apps.googleusercontent.com",
+  "scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+}
+```
+
+> Dùng chung client ID này cho cả Chrome và Edge vì hai store thấy cùng một extension ID.
+
+## 3. Chạy thử trước khi nộp
+
+- [ ] `chrome://extensions` → Developer mode → **Load unpacked** → chọn thư mục `extension`.
+- [ ] Bấm icon → **Đăng nhập bằng Google** → chọn tài khoản test → **Cho phép**.
+- [ ] Mở `store/demo/otp-demo.html` (mở trực tiếp bằng file:// cũng được).
+- [ ] Gửi email cho chính mình, tiêu đề `Mã xác thực`, nội dung `Mã xác thực của bạn là 123456`.
+- [ ] Trong 5 phút: bấm Alt+Shift+O → mã phải được điền và copy.
+- [ ] Vào **Cài đặt** → **Thử lấy mã ngay** → thấy "Kết nối OK".
+- [ ] Kiểm tra Service Worker không có lỗi trong `chrome://extensions` → *service worker* → *Errors*.
+
+Nếu bước đăng nhập báo `bad client id`: client ID trong manifest chưa khớp với extension ID, hoặc
+chưa reload extension sau khi sửa manifest.
+
+## 4. Đóng gói
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
+```
+
+Kết quả: `dist/otp-autofill-gmail-2.0.0.zip`. Nộp đúng tệp này cho cả hai store.
+Mỗi lần nộp lại **phải tăng `version`** trong `manifest.json` (ví dụ `2.0.1`).
+
+## 5. Chrome Web Store
+
+1. Đăng ký tài khoản dev: <https://chrome.google.com/webstore/devconsole> — phí một lần **US$5**,
+   cần thẻ quốc tế; xác minh email + danh tính (tên/địa chỉ sẽ hiển thị công khai).
+2. **New item** → upload `dist/otp-autofill-gmail-2.0.0.zip`.
+3. **Store listing**:
+   - Tên, mô tả ngắn, mô tả chi tiết: copy từ `store/listing-vi.md`.
+   - Danh mục: Productivity. Ngôn ngữ: Tiếng Việt.
+   - Icon 128×128 (đã có trong zip).
+   - **Screenshot 1280×800** (tối thiểu 1, tối đa 5): xem cách chụp bên dưới.
+   - Small promo tile 440×280 (khuyến nghị).
+4. **Privacy practices**:
+   - Mục đích duy nhất: copy từ `store/permissions.md` mục 1.
+   - Giải trình từng quyền: copy bảng ở mục 2.
+   - Data usage: khai như mục 5 trong `store/permissions.md`.
+   - **Privacy policy URL**: URL công khai của `store/privacy-policy.html`.
+5. **Distribution**: Public / Unlisted / Private.
+   - Muốn thử nghiệm trước: chọn **Private** + danh sách trusted testers.
+6. **Submit for review**. Với quyền Gmail, thời gian duyệt thường 3–14 ngày.
+
+### Cách chụp screenshot 1280×800
+
+1. Mở `store/demo/otp-demo.html` trong cửa sổ Chrome, thu cửa sổ về khoảng 1280×800.
+2. Bấm icon extension để popup hiện mã (chụp cả popup + trang).
+3. Dùng công cụ chụp màn hình của Windows (`Win + Shift + S`) hoặc DevTools → *Capture screenshot*.
+4. Cần 3 ảnh gợi ý: (1) popup đang điền mã, (2) trang demo với ô OTP đã điền, (3) trang Cài đặt.
+
+## 6. Edge Add-ons
+
+1. Đăng ký **Microsoft Partner Center** → chương trình **Microsoft Edge** — miễn phí:
+   <https://partner.microsoft.com/dashboard/microsoftedge>
+2. **New extension** → upload cùng tệp `.zip`.
+3. Điền listing như bản Chrome (dùng `store/listing-vi.md`), thêm:
+   - Store logo 300×300.
+   - Screenshot 1280×800 hoặc 640×480.
+   - Small promo tile 440×280.
+4. **Privacy policy URL** + phần "Data collection" như mục 6 của `store/permissions.md`.
+5. Submit. Duyệt thường 1–7 ngày.
+
+> Edge cũng gọi Gmail API bằng cùng OAuth client, nên cửa ải xác minh ở mục 7 áp dụng y hệt.
+
+## 7. OAuth verification + CASA (chỉ cần cho đường C)
+
+Chỉ làm khi bạn thật sự muốn phát hành công khai.
+
+- [ ] OAuth consent screen → **Publish app** (chuyển từ Testing sang In production).
+- [ ] Chuẩn bị:
+  - Privacy policy tại domain bạn sở hữu (GitHub Pages, Cloudflare Pages… đều được).
+  - Trang chủ ứng dụng mô tả chức năng (một trang HTML là đủ).
+  - Video demo (YouTube unlisted) quay toàn bộ luồng OAuth: bấm đăng nhập → màn hình consent
+    hiển thị đúng scope `gmail.readonly` → popup điền mã.
+  - Giải trình vì sao cần restricted scope và vì sao không dùng scope hẹp hơn.
+- [ ] **Verify domain** trong Google Cloud Console (Search Console) cho domain của privacy policy.
+- [ ] Nộp **OAuth verification** trong Cloud Console → chờ email của Google (2–8 tuần).
+- [ ] **CASA Tier 2**: chọn self-scan (nếu đủ điều kiện) hoặc thuê lab được Google uỷ quyền.
+      Nộp báo cáo, gia hạn hằng năm.
+- [ ] Sau khi xác minh xong, quay lại store bấm resubmit nếu hồ sơ bị giữ.
+
+## 8. Cập nhật phiên bản sau này
+
+1. Sửa code → tăng `version` trong `manifest.json`.
+2. `tools\build.ps1` → zip mới.
+3. CWS: item → **Package → Upload new package** → submit.
+4. Edge: extension → **Update → Upload new package** → submit.
+
+Không đổi `key` trong manifest và không xoá `keys/` — đổi khoá là đổi extension ID, mất toàn bộ
+người dùng hiện có và phải tạo OAuth client mới.
+
+## 9. Checklist trước khi bấm Submit
+
+- [ ] `manifest.json`: `version` mới, `client_id` thật (không còn `REPLACE_WITH_YOUR_CLIENT_ID`).
+- [ ] Zip **không** chứa `keys/`, `dist/`, file `.md`, `.map`.
+- [ ] Đã thử cài từ chính tệp zip (giải nén ra thư mục tạm → Load unpacked) và chạy được.
+- [ ] Không có `console.log` lộ token hoặc nội dung thư.
+- [ ] Privacy policy URL mở được ở chế độ ẩn danh.
+- [ ] Email liên hệ trong privacy policy là email thật.
+- [ ] Ảnh screenshot không chứa mã OTP thật của bạn (dùng mã giả `123456`).
+- [ ] Đã trả lời đủ bảng Data usage, không bỏ trống mục nào.

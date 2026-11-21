@@ -1,0 +1,98 @@
+# Hồ sơ Chrome Web Store — Tiếng Việt
+
+## Tên hiển thị (tối đa 45 ký tự)
+
+```
+OTP Autofill cho Gmail
+```
+
+## Mô tả ngắn (tối đa 132 ký tự)
+
+```
+Tự lấy mã OTP mới nhất trong Gmail của bạn và điền vào trang đang mở. Không máy chủ, không lưu mã.
+```
+
+## Danh mục
+
+Productivity / Công cụ (Chrome Web Store) · Productivity (Edge Add-ons)
+
+## Ngôn ngữ chính
+
+Tiếng Việt
+
+## Mô tả chi tiết
+
+```
+Bạn đang chờ mã xác nhận trong email? Bấm Alt+Shift+O — mã OTP mới nhất đã nằm trong ô nhập.
+
+OTP Autofill cho Gmail đọc đúng những email vừa đến trong tài khoản Gmail của chính bạn, tách mã
+xác thực và điền vào ô nhập trên trang đang mở. Không cần mở Gmail, không cần copy tay.
+
+■ CÁCH DÙNG
+1. Cài extension và đăng nhập bằng tài khoản Google của bạn (một lần duy nhất).
+2. Bấm vào ô nhập mã trên trang web.
+3. Bấm Alt+Shift+O hoặc icon extension.
+4. Mã được điền tự động và đồng thời copy vào clipboard. Trang nào chặn điền tự động
+   (trang hệ thống của trình duyệt, PDF, cửa hàng ứng dụng) thì chỉ cần Ctrl+V.
+
+■ ĐIỂM ĐÁNG CHÚ Ý
+• Nhận diện ô OTP thông minh: ưu tiên autocomplete="one-time-code", nhận cả dãy 6 ô nhập
+  riêng lẻ, bỏ qua ô email/mật khẩu/mã bưu chính/CVV.
+• Điền được cả với React/Vue: dùng native value setter + InputEvent nên state của trang
+  cập nhật đúng, không chỉ hiện chữ trên màn hình.
+• Tự chọn mã đúng: chấm điểm ứng viên, tránh nhầm năm (2026), giá tiền, mã giảm giá, số đơn hàng.
+• Cửa sổ thời gian mặc định 5 phút, chỉnh được 1–60 phút trong Cài đặt.
+• Tuỳ chọn chỉ tìm trong Hộp thư đến và thêm điều kiện tìm kiếm Gmail của riêng bạn.
+• Có nút "Thử lấy mã ngay" trong Cài đặt để kiểm tra kết nối.
+
+■ QUYỀN RIÊNG TƯ
+• Không có máy chủ. Không có tài khoản dịch vụ. Không có nơi nào để dữ liệu của bạn đi tới.
+• Chỉ xin một quyền Gmail duy nhất: gmail.readonly (chỉ đọc).
+• Nội dung thư và mã OTP chỉ được xử lý trong bộ nhớ, không lưu ra đĩa, không ghi log,
+  không gửi cho nhà phát triển hay bên thứ ba.
+• Dữ liệu lưu cục bộ duy nhất: địa chỉ email tài khoản và cài đặt của bạn.
+• Đăng xuất trong extension là thu hồi token ngay; hoặc thu hồi tại myaccount.google.com/permissions.
+• Chính sách đầy đủ: <URL_CHINH_SACH_CUA_BAN>
+
+■ GIỚI HẠN ĐÃ BIẾT
+• Chỉ đọc thư trong khoảng thời gian bạn đặt (mặc định 5 phút) — đây là lựa chọn thiết kế để
+  giảm thiểu dữ liệu, không phải để đọc hộp thư của bạn.
+• Chỉ hỗ trợ mã OTP dạng số 4–8 chữ số.
+• Trang hệ thống (chrome://, edge://, Chrome Web Store, trình xem PDF) không cho extension thao
+  tác — mã vẫn được copy sẵn để bạn dán.
+• Cần kết nối mạng để gọi Gmail API.
+
+■ KHÔNG LÀM GÌ
+Không đọc thư ngoài khoảng thời gian đã đặt. Không gửi, không xoá, không sửa thư. Không theo dõi
+lịch sử duyệt web. Không chèn quảng cáo. Không tải mã từ xa.
+```
+
+## Từ khoá tìm kiếm (không phải trường bắt buộc)
+
+```
+otp, mã xác thực, gmail, autofill, điền tự động, 2fa, one-time code, xác minh
+```
+
+## Ghi chú cho người đánh giá (Reviewer notes)
+
+Điền vào ô "Notes for reviewers" khi nộp:
+
+```
+Cách kiểm tra nhanh (không cần tài khoản trả phí):
+1. Cài extension, bấm icon, chọn "Đăng nhập bằng Google" bằng tài khoản test.
+2. Mở https://example.com và thêm vào trang một ô nhập: <input autocomplete="one-time-code">
+3. Gửi một email tới chính tài khoản test với nội dung: "Mã xác thực của bạn là 123456"
+4. Trong vòng 5 phút, bấm Alt+Shift+O. Mã 123456 được điền vào ô và copy vào clipboard.
+
+Extension không có máy chủ. Toàn bộ xử lý diễn ra cục bộ; dữ liệu duy nhất gửi đi là yêu cầu
+tới gmail.googleapis.com kèm OAuth token của chính người dùng.
+```
+
+## Tài nguyên hình ảnh cần chuẩn bị
+
+| Tài nguyên | Kích thước | Bắt buộc |
+|---|---|---|
+| Icon cửa hàng | 128×128 PNG | Có (đã có trong `extension/icons/icon128.png`) |
+| Ảnh chụp màn hình | 1280×800 (hoặc 640×400), 1–5 ảnh | Có, tối thiểu 1 |
+| Small promo tile | 440×280 PNG | Khuyến nghị |
+| Marquee promo | 1400×560 PNG | Không bắt buộc |

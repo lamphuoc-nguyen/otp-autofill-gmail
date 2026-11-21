@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "OTP Autofill cho Gmail",
+  "version": "2.0.0",
+  "description": "Lấy mã OTP mới nhất trong Gmail của chính bạn và tự điền vào trang đang mở. Không máy chủ, không lưu mã.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "identity",
+    "storage",
+    "activeTab",
+    "scripting",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://gmail.googleapis.com/*",
+    "https://oauth2.googleapis.com/*"
+  ],
+  "oauth2": {
+    "client_id": "REPLACE_WITH_YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/gmail.readonly"
+    ]
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Lấy mã OTP từ Gmail",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+O" },
+      "description": "Mở nhanh popup lấy mã OTP"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6FUf8SQZA5lyQ304kVeO2BTycLJWk6yYAIrH/rL/zrNgHZ+dhPM5sN6NlSpd6ldhvAh8V9c0UhK/oSCoMrPAl+fkWHOKXFVHkEtg098aiEroJmRPHgI22EVGuucgMTRepKAojCcwzPXniqa5/SNPC5pfU8qL9C3Xn+MGIrNA8x9tBel0Lw9UsKmnle9Jyj+ayJ9xeJGpRXc0ESLZNWk0N4G9DQmGvJ8A81IpyV4C45WpzzQxfOhbtabWovgTJP/lWwyY2jnmL2VChuq9io7V1ng08sBYH8Pq+n8ZsQrWgw4UwbemzawL7AORLRKtJL8g1z9+yfig8l4eaFIs/tz+6wIDAQAB"
+}

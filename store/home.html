@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OTP Autofill for Gmail — tự động điền mã OTP từ Gmail của bạn</title>
+<meta name="description" content="OTP Autofill for Gmail đọc mã OTP (mã xác thực) mới nhất trong Gmail của chính bạn và điền vào ô nhập mã trên trang đang mở. Không máy chủ, không lưu mã, không quảng cáo." />
+<meta property="og:title" content="OTP Autofill for Gmail" />
+<meta property="og:description" content="Tự động điền mã OTP từ Gmail của bạn vào trang đang mở. Không máy chủ, không lưu mã." />
+<meta property="og:image" content="https://otp-autofill-privacy.vercel.app/logo.png" />
+<link rel="icon" href="/logo.png" />
+<style>
+  :root { --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --blue:#2563eb; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 20px 80px;
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink); background: #fff;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  .hero { text-align: center; padding: 8px 0 4px; }
+  .hero img { border-radius: 22px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 14px 0 8px; }
+  h2 { font-size: 19px; margin: 34px 0 10px; }
+  .tagline { font-size: 17px; margin: 6px auto; max-width: 620px; }
+  .tagline.en { color: var(--muted); font-size: 15px; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border: 1px solid var(--line); vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; }
+  code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  kbd { background: #f3f4f6; border: 1px solid #d1d5db; border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+  ul, ol { padding-left: 22px; }
+  a { color: var(--blue); }
+  .note { border-left: 3px solid var(--blue); background: #eff6ff; padding: 12px 16px; border-radius: 0 8px 8px 0; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+</style>
+</head>
+<body>
+<main>
+
+  <header class="hero">
+    <img src="/logo.png" width="96" height="96" alt="Logo OTP Autofill for Gmail" />
+    <h1>OTP Autofill for Gmail</h1>
+    <p class="tagline">
+      Tự lấy mã OTP (mã xác thực) mới nhất trong Gmail của <b>chính bạn</b> và điền vào ô nhập mã
+      trên trang đang mở.
+    </p>
+    <p class="tagline en">
+      Reads the latest one-time password (OTP) from <b>your own</b> Gmail account and fills it into
+      the verification-code field of the page you are viewing.
+    </p>
+  </header>
+
+  <h2>1. Extension làm gì / What it does</h2>
+  <ul>
+    <li>Tìm thư mới trong Gmail (mặc định 5 phút gần nhất, tuỳ chỉnh được 1–60 phút) và tách mã OTP
+      gồm chữ và số.</li>
+    <li>Tự động nhận diện ô nhập mã trên trang web, kể cả ô nằm trong <code>shadow DOM</code>,
+      <code>contenteditable</code>, ô nhiều ký tự kiểu SMS, và ô có
+      <code>autocomplete="one-time-code"</code>.</li>
+    <li>Điền mã và sao chép vào clipboard (phím tắt <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>
+      hoặc bấm icon extension).</li>
+    <li>Hiển thị email tài khoản đang đăng nhập, có nút đăng xuất để thu hồi quyền truy cập.</li>
+  </ul>
+
+  <h2>2. Quyền truy cập và cách xử lý dữ liệu / Data handling</h2>
+  <table>
+    <tr><th>Quyền</th><th>Dùng để làm gì</th></tr>
+    <tr>
+      <td>Đăng nhập Google (OAuth, scope <code>gmail.readonly</code>)</td>
+      <td>Đọc thư trong <b>tài khoản Gmail của chính bạn</b> để tìm mã OTP, và hiển thị email
+        tài khoản. Đây là tài khoản của bạn, không có tài khoản dùng chung.</td>
+    </tr>
+    <tr>
+      <td>Quyền truy cập trang đang mở (<code>activeTab</code>, <code>scripting</code>)</td>
+      <td>Chỉ khi bạn chủ động bấm icon / phím tắt, extension mới chạy trong tab bạn đang xem để
+        điền mã vào ô nhập.</td>
+    </tr>
+    <tr>
+      <td>Lưu trữ cục bộ (<code>storage</code>) và clipboard (<code>clipboardWrite</code>)</td>
+      <td>Lưu cài đặt của bạn và email tài khoản trên máy bạn; sao chép mã để bạn dán thủ công khi
+        trang chặn việc chèn mã.</td>
+    </tr>
+  </table>
+  <p class="note">
+    Extension <b>không có máy chủ</b>, không analytics, không quảng cáo. Nội dung thư và mã OTP được
+    đọc trong bộ nhớ và <b>không bao giờ</b> được gửi tới nhà phát triển hay bên thứ ba. Mọi request
+    mạng chỉ đi tới chính API của Google, dùng token của bạn.
+  </p>
+
+  <h2>3. Cách dùng / How to use</h2>
+  <ol>
+    <li>Cài extension từ <b>Microsoft Edge Add-ons</b> (đang chờ Microsoft duyệt) hoặc từ
+      <b>Chrome Web Store</b>.</li>
+    <li>Bấm icon extension → <b>Đăng nhập bằng Google</b> → chọn tài khoản Gmail của bạn và cấp quyền
+      đọc thư (chỉ yêu cầu quyền đọc).</li>
+    <li>Chuyển sang trang có ô nhập mã xác thực → bấm icon extension hoặc nhấn
+      <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> → mã được điền và sao chép.</li>
+  </ol>
+
+  <h2>4. Quyền riêng tư / Privacy</h2>
+  <p>
+    Chính sách quyền riêng tư đầy đủ:
+    <a href="/">https://otp-autofill-privacy.vercel.app/</a>
+  </p>
+  <p>
+    Bạn có thể thu hồi quyền truy cập bất cứ lúc nào bằng nút <b>Đăng xuất</b> trong extension, hoặc
+    tại <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
+  </p>
+
+  <h2>5. Liên hệ / Support</h2>
+  <p>
+    Email hỗ trợ: <a href="mailto:pn65885@gmail.com">pn65885@gmail.com</a><br />
+    Support email: <a href="mailto:pn65885@gmail.com">pn65885@gmail.com</a>
+  </p>
+
+  <hr />
+  <p class="meta">
+    OTP Autofill for Gmail · Extension cho Microsoft Edge và Google Chrome ·
+    Không máy chủ · Không lưu mã OTP · Không quảng cáo ·
+    No server · No stored OTP codes · No advertising
+  </p>
+
+</main>
+</body>
+</html>

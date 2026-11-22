@@ -202,7 +202,10 @@ Hướng dẫn đầy đủ từng bước (đăng ký tài khoản dev, listing
 duyệt): **`store/submission-checklist.md`**.
 
 Privacy policy đã deploy sẵn tại <https://otp-autofill-privacy.vercel.app>.
-Khi sửa `store/privacy-policy.html`, cập nhật bản công khai bằng:
+Trang giới thiệu (homepage — bắt buộc cho Google OAuth brand verification):
+<https://otp-autofill-privacy.vercel.app/home>.
+
+Khi sửa `store/privacy-policy.html` hoặc `store/home.html`, cập nhật bản công khai bằng:
 
 ```powershell
 npm run deploy:privacy

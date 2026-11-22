@@ -110,6 +110,13 @@ Quick test (no paid account, no shared/demo login required):
    reviewer's own Google account. The extension uses standard OAuth (launchWebAuthFlow + PKCE)
    and only asks for gmail.readonly on the account that is signing in - there is no shared
    account and no password to hand over.
+
+   IMPORTANT - Google may show an "unverified app" warning screen before the consent screen,
+   because the OAuth app is published in production but is still going through Google's brand
+   verification. Click "Advanced" and then "Proceed to <app name> (unsafe)" to continue - the
+   app only requests read-only access to the reviewer's own Gmail account. If the reviewer
+   account is added as a test user in the OAuth consent screen, no warning is shown at all.
+
 2. Open any page and add one input in the DevTools console:
    document.body.insertAdjacentHTML("beforeend", '<input autocomplete="one-time-code">');
 3. Send an email to that same account with the body: "Mã xác thực của bạn là 123456"
@@ -120,4 +127,5 @@ is a request to Google's own endpoints carrying the user's own OAuth token. No m
 no OTP and no email address is ever sent to the developer or to any third party.
 
 Privacy policy: https://otp-autofill-privacy.vercel.app
+Home page: https://otp-autofill-privacy.vercel.app/home
 ```

@@ -5,22 +5,79 @@ Gmail mà bạn cần biết trước khi bỏ tiền và thời gian.
 
 ---
 
-## 0. Ba con đường — chọn trước khi bắt đầu
+## 0. Bốn con đường — chọn trước khi bắt đầu
 
 | Đường | Ai dùng được | Cần gì | Thời gian | Chi phí |
 |---|---|---|---|---|
-| **A. Chỉ mình bạn** (khuyến nghị để bắt đầu) | 1 tài khoản Gmail | OAuth client ở chế độ **Testing**, thêm email bạn vào Test users | ~30 phút | 0đ |
-| **B. Phát nội bộ ≤ 100 người** | Tối đa 100 tài khoản | Như A, thêm từng email vào Test users | ~1 giờ | 0đ |
-| **C. Publish công khai** | Không giới hạn | Tài khoản dev store + **Google OAuth verification + CASA** | 2–8 tuần | $5 (Chrome) + phí CASA |
+| **A. Chỉ mình bạn** | 1 tài khoản Gmail | OAuth client ở chế độ **Testing**, thêm email bạn vào Test users | ~30 phút | 0đ |
+| **B. Public nhưng unverified** (khuyến nghị để lên store sớm) | **Mọi người, tối đa 100 tài khoản mới** | Publishing status = **In Production** | 5 phút | 0đ |
+| **C. Public + tên/logo hiển thị đúng** | Mọi người, ≤ 100 tài khoản mới | B + **Brand verification** (Search Console + homepage) | 1–2 ngày | 0đ |
+| **D. Public không giới hạn** | Không giới hạn | B/C + **OAuth data-access verification + CASA** (vì `gmail.readonly` là *restricted scope*) | vài tuần | $5 (Chrome) + phí đánh giá CASA |
 
-**Cửa ải ở đường C:** `gmail.readonly` là *restricted scope*. Google bắt buộc xác minh ứng dụng
-(OAuth verification) **và** đánh giá bảo mật CASA Tier 2 hằng năm trước khi cho phép người dùng
-ngoài danh sách test dùng. Không có cách lách hợp lệ. Phí CASA tuỳ nhà cung cấp, thường vài trăm
-đến vài nghìn USD mỗi năm; thời gian xác minh 2–8 tuần. Nếu bạn chỉ cần dùng cho mình, hãy dừng ở
-đường A — mọi thứ đã chạy được, chỉ là chưa public.
+### Sự thật quan trọng về scope
+
+`https://www.googleapis.com/auth/gmail.readonly` được Google xếp là **RESTRICTED scope**
+(theo <https://developers.google.com/gmail/api/auth/scopes>). Hệ quả:
+
+- **Không cần verification thì vẫn chạy được**: chuyển Publishing status sang **In Production**.
+  Người dùng sẽ thấy màn hình *"Google hasn't verified this app"* → bấm **Advanced** →
+  **Proceed to ... (unsafe)** là đăng nhập được ngay.
+- **Giới hạn 100 người mới**: app chưa verify bị cap **100 new users in total** suốt vòng đời
+  project (không reset được). Đủ dùng cho beta / nhóm nhỏ.
+- **Refresh token không còn hết hạn 7 ngày** khi ở chế độ Production (chỉ chế độ Testing mới hết hạn 7 ngày).
+- Muốn **bỏ màn hình cảnh báo + bỏ giới hạn 100 user + hiện tên/logo**: phải verify.
+  Vì scope là restricted nên Google còn yêu cầu **CASA security assessment** hằng năm — Google tự
+  tính mức AL1/AL2 (AL2 phải làm với lab được ADA chứng nhận, khá tốn kém). Đây là việc dài hạn.
 
 Ngoài ra, ở chế độ Testing Google giới hạn **refresh token 7 ngày**: khoảng mỗi tuần bạn sẽ phải
 bấm đăng nhập lại một lần. Đây là hành vi của Google, không phải lỗi extension.
+
+---
+
+## 0b. Bật "In Production" ngay (làm TRƯỚC khi reviewer Edge test)
+
+> Mục đích: khi extension đã lên Edge Add-ons, reviewer sẽ bấm **Đăng nhập bằng Google**.
+> Nếu project OAuth còn ở **Testing**, reviewer **không phải test user** → bị chặn
+> *"Access blocked: … can only be accessed by developer-approved testers"* → listing bị reject.
+> Chuyển sang Production để reviewer (và mọi người) đăng nhập được.
+
+1. Mở <https://console.cloud.google.com/auth/audience?project=542113066943>
+   (Google Auth Platform → **Audience**).
+2. Kiểm tra:
+   - **User type**: **External**
+   - **Publishing status**: đổi từ **Testing** → **In production**
+   - **Scopes / Data Access**: đã khai `https://www.googleapis.com/auth/gmail.readonly` +
+     `openid` + `email` (khai **đúng y hệt** scope mà extension gửi, nếu lệch thì Google hiện
+     màn hình unverified dù đã verify)
+   - **Test users**: có thể giữ lại (để bạn và người quen dùng vào không bị cảnh báo)
+3. Bấm **Save** → nếu hiện hộp thoại *"Verification required"* → chọn tiếp tục publish mà
+   **chưa submit verification** (chọn **Cancel/Not now** ở bước submit verification).
+4. Kiểm tra lại: <https://console.cloud.google.com/auth/audience?project=542113066943> phải ghi
+   **Publishing status: In production**.
+
+Kết quả mong đợi:
+- Người lạ đăng nhập được ngay (tối đa 100 tài khoản mới).
+- Họ thấy màn hình *"Google hasn't verified this app"* → **Advanced** → **Proceed to <tên app> (unsafe)**.
+- **Refresh token không hết hạn 7 ngày** nữa → không phải đăng nhập lại hằng tuần.
+
+### 0b-bis. Brand verification (để consent screen hiện tên + logo app)
+
+1. <https://console.cloud.google.com/auth/branding?project=542113066943>
+   - **App name**: `OTP Autofill for Gmail`
+   - **App logo**: `store/assets/logo-300x300.png` (120×120 là chuẩn Google)
+   - **User support email**: `pn65885@gmail.com`
+   - **App domain**:
+     - Homepage: `https://otp-autofill-privacy.vercel.app/home`
+     - Privacy policy: `https://otp-autofill-privacy.vercel.app/`
+     - Terms of service: (tuỳ chọn)
+   - **Authorized domains**: thêm `otp-autofill-privacy.vercel.app`
+2. Verify domain trong **Search Console**: thêm property dạng URL-prefix
+   `https://otp-autofill-privacy.vercel.app/` → dùng **HTML file verification**
+   (Google cho tải file `googleXXXX.html` → đặt vào `site/` → `npm run deploy:privacy`).
+3. Quay lại Branding → **Verify Branding** (tự động, vài phút) → **Publish branding**
+   (phải bấm trong 7 ngày kể từ khi verify pass).
+4. Kết quả: màn hình consent hiện **tên + logo app** thay vì chỉ tên miền.
+   *(Màn hình "unverified" vẫn còn nếu chưa verify data access — đó là chuyện của đường D.)*
 
 ---
 

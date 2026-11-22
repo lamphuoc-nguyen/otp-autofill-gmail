@@ -18,6 +18,9 @@
   }
   h1 { font-size: 19px; margin: 0 0 6px; }
   p.sub { color: var(--muted); margin: 0 0 22px; font-size: 13px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .brand-name { font-size: 15px; font-weight: 700; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
   label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
   input.code, .editable {
     width: 100%; padding: 12px 14px; font: 600 20px/1.2 ui-monospace, Consolas, monospace;
@@ -48,6 +51,25 @@
 </head>
 <body>
   <main class="card">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+        <defs>
+          <linearGradient id="otpLogo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b82f6" /><stop offset="1" stop-color="#1d40af" />
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="11" fill="url(#otpLogo)" />
+        <g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round">
+          <circle cx="19" cy="29" r="5.2" />
+          <path d="M23 25.5 L34 14.5 M30 18.5 L33 21.5 M33.5 15 L36.5 18" />
+        </g>
+      </svg>
+      <div>
+        <div class="brand-name">OTP Autofill cho Gmail</div>
+        <div class="brand-sub">Mã xác thực đã tự điền vào ô</div>
+      </div>
+    </div>
+
     <h1>Xác minh đăng nhập</h1>
     <p class="sub">Trang giả lập để thử extension và chụp ảnh store. Không gửi dữ liệu đi đâu.</p>
 
@@ -111,7 +133,8 @@
     '<input id="shadowOtp" autocomplete="one-time-code" inputmode="text" maxlength="8" placeholder="A1B2C3" />';
 
   function currentMode() {
-    const checked = form.querySelector('input[name="mode"]:checked');
+    // Radio nằm ngoài <form> → phải query trên document, không phải trong form.
+    const checked = document.querySelector('input[name="mode"]:checked');
     return checked ? checked.value : "single";
   }
 
@@ -124,9 +147,41 @@
     result.textContent = "";
   }
 
-  form.querySelectorAll('input[name="mode"]').forEach((radio) => {
+  /* Chế độ ảnh chụp: ?mode=boxes&code=123456 — dùng khi sinh ảnh cho cửa hàng. */
+  function applyQuery() {
+    const params = new URLSearchParams(location.search);
+    const mode = params.get("mode");
+    const code = params.get("code");
+
+    if (mode) {
+      const radio = document.querySelector('input[name="mode"][value="' + mode + '"]');
+      if (radio) radio.checked = true;
+    }
+    applyMode();
+
+    // ?clean=1 → ẩn phần chọn kiểu ô (dùng khi chụp ảnh cho cửa hàng).
+    if (params.get("clean") === "1") {
+      document.querySelector(".modes").hidden = true;
+    }
+
+    if (!code) return;
+    if (currentMode() === "boxes") {
+      const inputs = boxesWrap.querySelectorAll("input");
+      inputs.forEach((input, i) => { input.value = code.charAt(i) || ""; });
+    } else if (currentMode() === "editable") {
+      editableWrap.querySelector(".editable").textContent = code;
+    } else if (currentMode() === "shadow") {
+      shadowRoot.getElementById("shadowOtp").value = code;
+    } else {
+      document.getElementById("otp").value = code;
+    }
+  }
+
+  document.querySelectorAll('input[name="mode"]').forEach((radio) => {
     radio.addEventListener("change", applyMode);
   });
+
+  applyQuery();
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();

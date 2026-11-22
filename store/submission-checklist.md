@@ -116,10 +116,26 @@ Mỗi lần nộp lại **phải tăng `version`** trong `manifest.json` (ví d�
 
 ### Cách chụp screenshot 1280×800
 
-1. Mở `store/demo/otp-demo.html` trong cửa sổ Chrome, thu cửa sổ về khoảng 1280×800.
-2. Bấm icon extension để popup hiện mã (chụp cả popup + trang).
-3. Dùng công cụ chụp màn hình của Windows (`Win + Shift + S`) hoặc DevTools → *Capture screenshot*.
-4. Cần 3 ảnh gợi ý: (1) popup đang điền mã, (2) trang demo với ô OTP đã điền, (3) trang Cài đặt.
+**Ảnh tự động (đã có sẵn):**
+
+```powershell
+npm run demo     # terminal 1
+npm run shots    # terminal 2
+```
+
+Ra 4 ảnh 1280×800 trong `store/assets/screenshots/`: ô đơn, 6 ô riêng lẻ, contenteditable,
+shadow DOM — đều ở trạng thái đã điền mã.
+
+**Ảnh popup thật (nên có, tự chụp):**
+
+1. Mở <http://localhost:5173/> trong cửa sổ Chrome/Edge, thu cửa sổ về 1280×800.
+2. Gửi mail cho chính mình: `Mã xác thực của bạn là 123456`.
+3. Bấm icon extension → popup hiện email tài khoản + mã OTP → chụp vùng popup
+   (Windows: `Win + Shift + S`).
+4. Chụp thêm 1 ảnh trang demo sau khi mã đã được điền.
+
+> Ảnh chụp phải dùng **mã giả** (`123456`, `A1B2C3`) — không lộ mã thật của bạn, và nên che
+> email tài khoản thật trong popup (dùng email phụ nếu cần).
 
 ## 6. Edge Add-ons
 

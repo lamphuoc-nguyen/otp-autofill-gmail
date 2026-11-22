@@ -15,6 +15,7 @@
     "icons": "node tools/gen-icons.mjs",
     "assets": "node tools/gen-store-assets.mjs",
     "demo": "node tools/serve-demo.mjs",
+    "shots": "node tools/capture-screenshots.mjs",
     "key": "node tools/gen-key.mjs"
   },
   "devDependencies": {

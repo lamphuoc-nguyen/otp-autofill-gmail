@@ -108,5 +108,5 @@ Sinh sẵn bằng `npm run assets` → thư mục `store/assets/`:
 | Store logo (Edge) | 300×300 PNG | `store/assets/logo-300x300.png` | Có |
 | Icon cửa hàng (Chrome) | 128×128 PNG | `store/assets/icon-128x128.png` | Có |
 | Small promo tile | 440×280 PNG | `store/assets/promo-440x280.png` | Khuyến nghị (Chrome + Edge) |
-| Ảnh chụp màn hình | 1280×800 (Edge) hoặc 1280×800 / 640×480 | tự chụp | Có, tối thiểu 1 |
+| Ảnh chụp màn hình | 1280×800 (Edge) hoặc 1280×800 / 640×480 | `store/assets/screenshots/*.png` (tự sinh bằng `npm run shots`) + ảnh popup thật | Có, tối thiểu 1 |
 | Marquee promo | 1400×560 PNG | — | Không bắt buộc |

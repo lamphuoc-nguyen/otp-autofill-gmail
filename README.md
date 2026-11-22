@@ -15,6 +15,8 @@ E:\OTPgetter\
 │   ├── shared.js              ← đăng nhập / đăng xuất
 │   ├── popup.html · popup.js  ← giao diện chính
 │   ├── options.html · options.js
+│   ├── _locales\vi · _locales\en ← tên/mô tả extension theo ngôn ngữ (Partner Center đọc
+│   │                                từ đây để tạo 2 hàng listing: vi + en)
 │   └── icons\                 ← 16/32/48/128 PNG (sinh bằng tools/gen-icons.mjs)
 ├── store\
 │   ├── listing-vi.md · listing-en.md
@@ -67,7 +69,6 @@ không chỉ 6 chữ số.
 ---
 
 ## Phần 1 — Tạo OAuth client (làm một lần)
-
 Extension đã có **extension ID cố định**: `odkafeindiambcbpjgjclphcaipfdoen`
 (suy ra từ trường `key` trong `manifest.json`). Nhờ vậy một client dùng được cho cả Chrome,
 Edge và bản dev trên máy.

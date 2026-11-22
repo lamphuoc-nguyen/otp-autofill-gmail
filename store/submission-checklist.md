@@ -195,11 +195,17 @@ vào **Account settings** thì đó chính là bước này.
    (mục 5 của `store/permissions.md`) + **Privacy Policy URL**:
    <https://otp-autofill-privacy.vercel.app>
 6. **Store listings** → *Edit details* cho từng ngôn ngữ:
-   - Extension name (lấy từ `manifest.json`), Description (250–10.000 ký tự — dùng `store/listing-vi.md`),
+   - Gói nộp có `_locales/vi` + `_locales/en` nên Partner Center tạo **2 hàng**: tiếng Việt và
+     English. Điền riêng từng hàng, copy từ `store/listing-vi.md` và `store/listing-en.md`.
+   - Extension name (tự động lấy từ `_locales` → `__MSG_extensionName__`)
+   - Description (250–10.000 ký tự)
    - **Extension logo** 300×300 → `store/assets/logo-300x300.png`
    - **Small promotional tile** 440×280 → `store/assets/promo-440x280.png`
    - **Screenshots**: tối đa 6 ảnh, 640×480 hoặc 1280×800 → `store/assets/screenshots/*.png`
    - **Search terms**: tối đa 7 cụm, mỗi cụm ≤ 30 ký tự, tổng ≤ 21 từ
+   > Nếu vừa đổi manifest sang i18n mà vẫn thấy 1 hàng, hãy upload lại package mới
+   > (`npm run build:edge`) — Partner Center đọc ngôn ngữ từ gói nộp.
+   > Kiểm tra nhanh: `node tools/check-i18n.mjs` phải báo OK.
 7. **Notes for certification**: dán nội dung mục *Reviewer notes* trong `store/listing-vi.md`.
 8. **Publish**. Duyệt tối đa 7 ngày làm việc.
 

@@ -17,6 +17,7 @@
     "assets": "node tools/gen-store-assets.mjs",
     "demo": "node tools/serve-demo.mjs",
     "shots": "node tools/capture-screenshots.mjs",
+    "check:i18n": "node tools/check-i18n.mjs",
     "key": "node tools/gen-key.mjs"
   },
   "devDependencies": {

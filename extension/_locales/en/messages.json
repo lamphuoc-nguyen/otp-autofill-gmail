@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "OTP Autofill for Gmail",
+    "description": "Extension name shown in the store listing."
+  },
+  "extensionDescription": {
+    "message": "Reads the latest OTP from your own Gmail and fills it into the current page. No servers, no stored codes.",
+    "description": "Short description shown in the store listing."
+  }
+}

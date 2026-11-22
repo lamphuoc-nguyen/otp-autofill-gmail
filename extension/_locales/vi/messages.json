@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "OTP Autofill cho Gmail",
+    "description": "Tên extension hiển thị trên cửa hàng."
+  },
+  "extensionDescription": {
+    "message": "Tự lấy mã OTP mới nhất trong Gmail của bạn và điền vào trang đang mở. Không máy chủ, không lưu mã.",
+    "description": "Mô tả ngắn hiển thị trên cửa hàng."
+  }
+}

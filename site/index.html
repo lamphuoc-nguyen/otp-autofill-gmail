@@ -70,6 +70,12 @@
   <li>Không bán, không chia sẻ, không dùng dữ liệu cho quảng cáo hay xác định điểm tín dụng.</li>
   <li>Không đọc thư ngoài khoảng thời gian bạn cấu hình.</li>
   <li>Không theo dõi lịch sử duyệt web, không chèn quảng cáo, không tải mã từ xa.</li>
+  <li>
+    Vì vậy, theo định nghĩa của Chrome Web Store và Edge Add-ons (thu thập = truyền dữ liệu ra
+    khỏi thiết bị tới nơi khác ngoài nơi dữ liệu vốn nằm), extension <b>không thu thập dữ liệu
+    người dùng</b>: dữ liệu thư chỉ được đọc từ chính tài khoản Google của bạn và chỉ tồn tại
+    trong bộ nhớ của trình duyệt.
+  </li>
 </ul>
 
 <h2>3. Bên thứ ba</h2>
@@ -126,8 +132,12 @@
   the signed-in user's Gmail account via the Gmail API with the read-only scope, solely to extract a
   one-time password and fill it into the current page. Message content and OTPs are processed in
   memory, never stored, and never transmitted to the developer or any third party. There is no
-  developer server. The only locally persisted data are the account email address and user settings,
-  stored with <code>chrome.storage.local</code> and removed when the extension is uninstalled. Users
+  developer server, no analytics and no advertising: the only network requests are to Google's own
+  endpoints, acting on the user's own Google account. Under the Chrome Web Store and Edge Add-ons
+  definitions (collection means transferring data off the user's device to a server other than the
+  one where the data already resides), this extension collects no user data. The only locally
+  persisted data are the account email address and user settings, stored with
+  <code>chrome.storage.local</code> and removed when the extension is uninstalled. Users
   can revoke access at any time from the extension or at
   <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
   Contact: pn65885@gmail.com.

@@ -43,16 +43,21 @@ Dữ liệu duy nhất nhận từ mạng là phản hồi JSON của Gmail API.
 
 ## 5. Bảng hỏi "Data usage" của Chrome Web Store
 
-**Extension có thu thập dữ liệu người dùng không?** → Có.
+**Câu hỏi:** "What user data do you plan to collect from users now or in the future?"
 
-Các loại dữ liệu cần khai:
+**Trả lời: KHÔNG chọn mục nào.**
 
-| Loại trong form | Chọn | Ghi chú |
-|---|---|---|
-| Personally identifiable information | Có (email address) | Chỉ email tài khoản đang đăng nhập, lưu cục bộ |
-| Authentication information | Có | OAuth token do trình duyệt quản lý, không do extension lưu |
-| Personal communications | Có | Nội dung thư, chỉ xử lý trong bộ nhớ, không lưu |
-| Health, financial, location, web history, user activity | Không | — |
+Lý do (rất quan trọng — khai sai có thể bị coi là vi phạm):
+- Store định nghĩa *collection* = **truyền dữ liệu ra khỏi thiết bị người dùng tới server khác
+  nơi dữ liệu vốn nằm**.
+- Extension không có máy chủ, không analytics, không ghi log. Nội dung thư được đọc qua chính
+  Gmail API của người dùng (dữ liệu vốn nằm ở Google) và chỉ xử lý trong bộ nhớ.
+- Dữ liệu lưu cục bộ (email + cài đặt) không phải "collection" vì không rời thiết bị.
+
+> Nếu form của bạn hỏi theo dạng *"data your extension **accesses**"* (không phải *"collects"*) thì
+> tick thêm **Personal communications**, **Authentication information**,
+> **Personally identifiable information**, kèm ghi chú "processed in memory only, never
+> transmitted".
 
 Ba cam kết bắt buộc — chọn hết:
 
@@ -60,10 +65,59 @@ Ba cam kết bắt buộc — chọn hết:
 - [x] Không dùng hoặc chuyển dữ liệu cho mục đích không liên quan tới mục đích duy nhất.
 - [x] Không dùng hoặc chuyển dữ liệu để xác định khả năng tín dụng.
 
-## 6. Câu trả lời cho Edge Add-ons
+## 6. Câu trả lời cho Edge Add-ons (tiếng Anh — copy y nguyên)
 
-- **Mục đích duy nhất:** như mục 1.
-- **Dữ liệu thu thập:** địa chỉ email tài khoản, nội dung thư trong cửa sổ thời gian đã đặt (chỉ trong bộ nhớ).
-- **Lưu trữ:** cục bộ, `chrome.storage.local`; không có backend.
-- **Chia sẻ với bên thứ ba:** không.
-- **Chính sách quyền riêng tư:** <https://otp-autofill-privacy.vercel.app>
+### Single Purpose Description
+
+```
+Reads the most recent one-time password (OTP) from the signed-in user's own Gmail account through the Gmail API (read-only scope) and types it into the verification-code field of the page the user is currently viewing. The extension has no server, no analytics and no advertising. Message content and OTPs are processed in memory only, never written to disk, and never transmitted to the developer or any third party. The only network requests are to Google's own endpoints (accounts.google.com, oauth2.googleapis.com, gmail.googleapis.com), acting on the user's own Google account.
+```
+
+### Permission justification
+
+| Quyền | Nội dung điền |
+|---|---|
+| `identity` | Used to open Google's OAuth sign-in page (chrome.identity.launchWebAuthFlow) and receive the authorization code, so the extension can obtain an access token for the user's own Gmail account. No other sign-in mechanism is available to a browser extension. |
+| `activeTab` | Grants access only to the tab the user is currently viewing when they invoke the extension (popup or Alt+Shift+O) - exactly the page where they want the code entered. No background or broad access to all sites is requested. |
+| `scripting` | Runs a single local function (fillOtpOnPage) in the active tab to locate the verification-code input and set its value, dispatching the input/change events the page expects so frameworks such as React or Vue keep their state in sync. The function is part of the package; no code is downloaded or executed from the network. |
+| `clipboardWrite` | Copies the retrieved OTP to the clipboard so it can be pasted manually on pages that block script injection (browser internal pages, the PDF viewer, extension stores) and on unusual inputs that cannot be scripted. |
+| `storage` | Stores the user's settings locally (lookback window, inbox-only filter, custom Gmail query) and the account email address shown in the popup. Everything is kept in chrome.storage.local on the user's device and is never synced or transmitted. |
+| Host `https://gmail.googleapis.com/*` | Calls the Gmail API (users.messages.list, users.messages.get, users.getProfile) with the user's own OAuth token to list and read messages inside the lookback window the user configured and to display the signed-in account email address. |
+| Host `https://oauth2.googleapis.com/*` | Exchanges the OAuth authorization code for an access/refresh token, refreshes expired access tokens and revokes the token when the user signs out. Requests go only to Google's OAuth token endpoint. |
+
+### Remote code
+
+```
+No, I am not using remote code
+```
+
+### Data usage
+
+- *What user data do you plan to collect…?* → **không chọn mục nào** (xem mục 5 để biết lý do)
+- 3 ô cam kết → **tick cả 3**
+
+### Privacy Policy URL
+
+```
+https://otp-autofill-privacy.vercel.app
+```
+
+### Notes for certification
+
+```
+Quick test (no paid account, no shared/demo login required):
+1. Install the extension, click the icon, choose "Đăng nhập bằng Google" and sign in with the
+   reviewer's own Google account. The extension uses standard OAuth (launchWebAuthFlow + PKCE)
+   and only asks for gmail.readonly on the account that is signing in - there is no shared
+   account and no password to hand over.
+2. Open any page and add one input in the DevTools console:
+   document.body.insertAdjacentHTML("beforeend", '<input autocomplete="one-time-code">');
+3. Send an email to that same account with the body: "Mã xác thực của bạn là 123456"
+4. Within 5 minutes press Alt+Shift+O. The code 123456 is filled into the field and copied.
+
+The extension has no server and no analytics. All processing is local; the only network traffic
+is a request to Google's own endpoints carrying the user's own OAuth token. No message content,
+no OTP and no email address is ever sent to the developer or to any third party.
+
+Privacy policy: https://otp-autofill-privacy.vercel.app
+```

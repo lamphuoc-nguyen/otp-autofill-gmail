@@ -102,9 +102,9 @@ Mỗi lần nộp lại **phải tăng `version`** trong `manifest.json` (ví d�
 3. **Store listing**:
    - Tên, mô tả ngắn, mô tả chi tiết: copy từ `store/listing-vi.md`.
    - Danh mục: Productivity. Ngôn ngữ: Tiếng Việt.
-   - Icon 128×128 (đã có trong zip).
+   - Icon 128×128 → `store/assets/icon-128x128.png` (đã có trong zip).
    - **Screenshot 1280×800** (tối thiểu 1, tối đa 5): xem cách chụp bên dưới.
-   - Small promo tile 440×280 (khuyến nghị).
+   - Small promo tile 440×280 → `store/assets/promo-440x280.png` (khuyến nghị).
 4. **Privacy practices**:
    - Mục đích duy nhất: copy từ `store/permissions.md` mục 1.
    - Giải trình từng quyền: copy bảng ở mục 2.
@@ -127,9 +127,9 @@ Mỗi lần nộp lại **phải tăng `version`** trong `manifest.json` (ví d�
    <https://partner.microsoft.com/dashboard/microsoftedge>
 2. **New extension** → upload cùng tệp `.zip`.
 3. Điền listing như bản Chrome (dùng `store/listing-vi.md`), thêm:
-   - Store logo 300×300.
+   - Store logo 300×300 → `store/assets/logo-300x300.png` (sinh bằng `npm run assets`).
    - Screenshot 1280×800 hoặc 640×480.
-   - Small promo tile 440×280.
+   - Small promo tile 440×280 → `store/assets/promo-440x280.png`.
 4. **Privacy policy URL**: <https://otp-autofill-privacy.vercel.app> + phần "Data collection" như mục 6 của `store/permissions.md`.
 5. Submit. Duyệt thường 1–7 ngày.
 

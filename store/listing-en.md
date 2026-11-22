@@ -52,7 +52,7 @@ switching, no manual copy and paste.
   never sent to the developer or any third party.
 • The only locally stored data is your account email address and your settings.
 • Signing out revokes the token immediately; you can also revoke at myaccount.google.com/permissions.
-• Full policy: <YOUR_PRIVACY_POLICY_URL>
+• Full policy: <https://otp-autofill-privacy.vercel.app>
 
 ■ KNOWN LIMITATIONS
 • Only reads messages inside the time window you configure (5 minutes by default) — a data
@@ -68,3 +68,33 @@ switching, no manual copy and paste.
 No reading outside your window. No sending, deleting or modifying mail. No browsing-history
 tracking. No ads. No remotely hosted code.
 ```
+
+## Notes for reviewers
+
+```
+Quick test (no paid account, no shared/demo login required):
+1. Install the extension, click the icon, choose "Đăng nhập bằng Google" and sign in with the
+   reviewer's own Google account. The extension uses standard OAuth (launchWebAuthFlow + PKCE)
+   and only asks for gmail.readonly on the account that is signing in — there is no shared
+   account and no password to hand over.
+2. Open any page and add one input in DevTools console:
+   document.body.innerHTML += '<input autocomplete="one-time-code">';
+3. Send an email to that same account with the body: "Mã xác thực của bạn là 123456"
+4. Within 5 minutes press Alt+Shift+O. The code 123456 is filled into the field and copied.
+
+The extension has no server. All processing is local; the only network traffic is a request to
+gmail.googleapis.com carrying the user's own OAuth token.
+
+Privacy policy: <https://otp-autofill-privacy.vercel.app>
+```
+
+## Image assets
+
+Generated with `npm run assets` → `store/assets/`:
+
+| Asset | Size | File | Required |
+|---|---|---|---|
+| Store logo (Edge) | 300×300 PNG | `store/assets/logo-300x300.png` | Yes |
+| Store icon (Chrome) | 128×128 PNG | `store/assets/icon-128x128.png` | Yes |
+| Small promo tile | 440×280 PNG | `store/assets/promo-440x280.png` | Recommended |
+| Screenshots | 1280×800 or 640×480 | capture yourself | Yes, at least 1 |

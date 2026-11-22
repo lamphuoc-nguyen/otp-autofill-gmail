@@ -13,6 +13,7 @@
     "site": "node tools/build-site.mjs",
     "deploy:privacy": "node tools/build-site.mjs && npx --yes vercel@latest deploy --prod --yes --cwd site",
     "icons": "node tools/gen-icons.mjs",
+    "assets": "node tools/gen-store-assets.mjs",
     "key": "node tools/gen-key.mjs"
   },
   "devDependencies": {

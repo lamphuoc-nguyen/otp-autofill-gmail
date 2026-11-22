@@ -20,6 +20,7 @@ E:\OTPgetter\
 │   ├── listing-vi.md · listing-en.md
 │   ├── permissions.md         ← giải trình quyền + bảng Data usage
 │   ├── privacy-policy.html    ← nguồn của https://otp-autofill-privacy.vercel.app
+│   ├── assets\                ← logo 300×300, promo 440×280, icon 128 (npm run assets)
 │   ├── submission-checklist.md← ★ đọc cái này trước khi publish
 │   └── demo\otp-demo.html     ← trang giả lập để thử và chụp screenshot
 ├── tools\

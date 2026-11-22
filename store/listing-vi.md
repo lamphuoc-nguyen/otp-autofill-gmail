@@ -54,7 +54,7 @@ xác thực và điền vào ô nhập trên trang đang mở. Không cần mở
   không gửi cho nhà phát triển hay bên thứ ba.
 • Dữ liệu lưu cục bộ duy nhất: địa chỉ email tài khoản và cài đặt của bạn.
 • Đăng xuất trong extension là thu hồi token ngay; hoặc thu hồi tại myaccount.google.com/permissions.
-• Chính sách đầy đủ: <URL_CHINH_SACH_CUA_BAN>
+• Chính sách đầy đủ: <https://otp-autofill-privacy.vercel.app>
 
 ■ GIỚI HẠN ĐÃ BIẾT
 • Chỉ đọc thư trong khoảng thời gian bạn đặt (mặc định 5 phút) — đây là lựa chọn thiết kế để
@@ -82,21 +82,31 @@ otp, mã xác thực, gmail, autofill, điền tự động, 2fa, one-time code,
 Điền vào ô "Notes for reviewers" khi nộp:
 
 ```
-Cách kiểm tra nhanh (không cần tài khoản trả phí):
-1. Cài extension, bấm icon, chọn "Đăng nhập bằng Google" bằng tài khoản test.
+Cách kiểm tra nhanh (không cần tài khoản trả phí, không cần tài khoản dùng chung):
+1. Cài extension, bấm icon, chọn "Đăng nhập bằng Google" bằng tài khoản test của chính reviewer.
+   Extension dùng OAuth chuẩn (launchWebAuthFlow + PKCE) nên chỉ cần quyền gmail.readonly
+   trên tài khoản đang đăng nhập — không có tài khoản demo, không có mật khẩu nào chia sẻ.
 2. Mở https://example.com và thêm vào trang một ô nhập: <input autocomplete="one-time-code">
 3. Gửi một email tới chính tài khoản test với nội dung: "Mã xác thực của bạn là 123456"
 4. Trong vòng 5 phút, bấm Alt+Shift+O. Mã 123456 được điền vào ô và copy vào clipboard.
 
+Trang demo không nằm trong gói nộp; cách kiểm tra nhanh nhất là tạo ô nhập ở bước 2 ở trên
+(chỉ cần một dòng HTML trong DevTools console).
+
 Extension không có máy chủ. Toàn bộ xử lý diễn ra cục bộ; dữ liệu duy nhất gửi đi là yêu cầu
 tới gmail.googleapis.com kèm OAuth token của chính người dùng.
+
+Chính sách quyền riêng tư: <https://otp-autofill-privacy.vercel.app>
 ```
 
 ## Tài nguyên hình ảnh cần chuẩn bị
 
-| Tài nguyên | Kích thước | Bắt buộc |
-|---|---|---|
-| Icon cửa hàng | 128×128 PNG | Có (đã có trong `extension/icons/icon128.png`) |
-| Ảnh chụp màn hình | 1280×800 (hoặc 640×400), 1–5 ảnh | Có, tối thiểu 1 |
-| Small promo tile | 440×280 PNG | Khuyến nghị |
-| Marquee promo | 1400×560 PNG | Không bắt buộc |
+Sinh sẵn bằng `npm run assets` → thư mục `store/assets/`:
+
+| Tài nguyên | Kích thước | File | Bắt buộc |
+|---|---|---|---|
+| Store logo (Edge) | 300×300 PNG | `store/assets/logo-300x300.png` | Có |
+| Icon cửa hàng (Chrome) | 128×128 PNG | `store/assets/icon-128x128.png` | Có |
+| Small promo tile | 440×280 PNG | `store/assets/promo-440x280.png` | Khuyến nghị (Chrome + Edge) |
+| Ảnh chụp màn hình | 1280×800 (Edge) hoặc 1280×800 / 640×480 | tự chụp | Có, tối thiểu 1 |
+| Marquee promo | 1400×560 PNG | — | Không bắt buộc |

@@ -17,7 +17,6 @@ const outDir = path.join(root, "site");
 
 const copies = [
   ["privacy-policy.html", "index.html"],
-  ["home.html", "home.html"],
 ];
 
 for (const [srcName, outName] of copies) {
@@ -29,6 +28,17 @@ for (const [srcName, outName] of copies) {
   fs.copyFileSync(src, path.join(outDir, outName));
   console.log("site/" + outName + " <- store/" + srcName);
 }
+
+// Landing page -> site/home/index.html  =>  https://otp-autofill-privacy.vercel.app/home/
+// (Dùng thư mục thay vì file .html để URL /home/ luôn trả 200, không bị redirect)
+const homeSrc = path.join(root, "store", "home.html");
+if (!fs.existsSync(homeSrc)) {
+  console.error("Không thấy " + homeSrc);
+  process.exit(1);
+}
+fs.mkdirSync(path.join(outDir, "home"), { recursive: true });
+fs.copyFileSync(homeSrc, path.join(outDir, "home", "index.html"));
+console.log("site/home/index.html <- store/home.html");
 
 const logo = path.join(root, "store", "assets", "logo-300x300.png");
 if (fs.existsSync(logo)) {

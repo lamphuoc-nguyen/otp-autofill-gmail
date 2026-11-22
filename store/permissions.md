@@ -127,5 +127,5 @@ is a request to Google's own endpoints carrying the user's own OAuth token. No m
 no OTP and no email address is ever sent to the developer or to any third party.
 
 Privacy policy: https://otp-autofill-privacy.vercel.app
-Home page: https://otp-autofill-privacy.vercel.app/home
+Home page: https://otp-autofill-privacy.vercel.app/home/
 ```

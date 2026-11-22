@@ -67,7 +67,7 @@ Kết quả mong đợi:
    - **App logo**: `store/assets/logo-300x300.png` (120×120 là chuẩn Google)
    - **User support email**: `pn65885@gmail.com`
    - **App domain**:
-     - Homepage: `https://otp-autofill-privacy.vercel.app/home`
+     - Homepage: `https://otp-autofill-privacy.vercel.app/home/`
      - Privacy policy: `https://otp-autofill-privacy.vercel.app/`
      - Terms of service: (tuỳ chọn)
    - **Authorized domains**: thêm `otp-autofill-privacy.vercel.app`

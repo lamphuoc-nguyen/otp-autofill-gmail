@@ -65,6 +65,8 @@ bấm đăng nhập lại một lần. Đây là hành vi của Google, không p
 - [ ] Gửi email cho chính mình, tiêu đề `Mã xác thực`, nội dung `Mã xác thực của bạn là 123456`.
 - [ ] Trong 5 phút: bấm Alt+Shift+O → mã phải được điền và copy.
 - [ ] Vào **Cài đặt** → **Thử lấy mã ngay** → thấy "Kết nối OK".
+- [ ] Thử thêm trang demo ở chế độ **6 ô riêng lẻ** (checkbox trong `store/demo/otp-demo.html`).
+- [ ] `npm test` → 39 test pass.
 - [ ] Kiểm tra Service Worker không có lỗi trong `chrome://extensions` → *service worker* → *Errors*.
 
 Nếu bước đăng nhập báo `bad client id`: client ID trong manifest chưa khớp với extension ID, hoặc

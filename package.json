@@ -1,0 +1,19 @@
+{
+  "name": "otp-autofill-gmail",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Extension Chrome/Edge lấy mã OTP từ Gmail của chính người dùng và điền vào trang đang mở.",
+  "type": "module",
+  "scripts": {
+    "test": "node tools/test-parser.mjs && node tools/test-fetch.mjs && node tools/test-dom.mjs",
+    "test:parser": "node tools/test-parser.mjs",
+    "test:fetch": "node tools/test-fetch.mjs",
+    "test:dom": "node tools/test-dom.mjs",
+    "build": "powershell -ExecutionPolicy Bypass -File tools/build.ps1",
+    "icons": "node tools/gen-icons.mjs",
+    "key": "node tools/gen-key.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

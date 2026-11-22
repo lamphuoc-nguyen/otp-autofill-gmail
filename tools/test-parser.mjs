@@ -94,6 +94,34 @@ check(
   "664422"
 );
 
+console.log("\nextractOtp() — mã chữ-số");
+
+check("mã chữ-số sau dấu hai chấm", extractOtp("Mã xác thực: A1B2C3"), "A1B2C3");
+check("mã chữ-số trong câu tiếng Anh", extractOtp("Your verification code is X7K9P2."), "X7K9P2");
+check("mã chữ-số 8 ký tự", extractOtp("OTP: G7H8J9K2"), "G7H8J9K2");
+check(
+  "mã số thắng mã đơn hàng chữ-số",
+  extractOtp("Mã OTP của bạn là 482913. Mã đơn hàng INV88231."),
+  "482913"
+);
+check(
+  "bỏ qua tiền tố sản phẩm",
+  extractOtp("Mã xác thực: 112233. Sản phẩm SKU12345 đang giảm giá."),
+  "112233"
+);
+check(
+  "bỏ qua token trong URL",
+  extractOtp("Mã xác thực 123456. Xem tại https://example.com/a1b2c3"),
+  "123456"
+);
+check("toàn chữ, không có số → không phải OTP", extractOtp("Mã xác thực: ABCDEF"), null);
+check(
+  "không bắt nhầm COVID19",
+  extractOtp("Mã xác thực: 554433. Tin tức COVID19 mới nhất."),
+  "554433"
+);
+check("mã chữ-số toàn chữ thường vẫn nhận", extractOtp("Your login code: abc123"), "abc123");
+
 console.log("\nparseMessage()");
 
 const body = Buffer.from("Mã xác thực: 654321", "utf8")

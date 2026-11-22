@@ -262,6 +262,10 @@ function parseMessage(msg) {
 }
 
 /* --------------------------------------------------------------- OTP parser */
+/**
+ * Tách mã OTP dạng số (4–8 chữ số) hoặc chữ-số (6–8 ký tự, có cả chữ và số).
+ * Chấm điểm từng ứng viên để không bắt nhầm năm, giá tiền, mã đơn hàng, email.
+ */
 function extractOtp(text) {
   const body = String(text || "");
   if (!body) return null;
@@ -270,6 +274,17 @@ function extractOtp(text) {
     /(otp|one[-\s]?time|verification|verify|security\s*code|passcode|\bcode\b|mã\s*xác|xác\s*thực|xác\s*nhận|authentication)/i;
   if (!otpKeyword.test(body)) return null;
 
+  const numeric = bestNumericCandidate(body, otpKeyword);
+  const alpha = bestAlphanumericCandidate(body, otpKeyword);
+
+  // Mã chữ-số cần điểm cao hơn hẳn vì dễ trùng tên sản phẩm / mã đơn hàng.
+  if (alpha && alpha.score >= 6 && (!numeric || alpha.score > numeric.score)) return alpha.value;
+  if (numeric && numeric.score >= 2) return numeric.value;
+  if (alpha && alpha.score >= 6) return alpha.value;
+  return null;
+}
+
+function bestNumericCandidate(body, otpKeyword) {
   const noisyContext =
     /(giảm\s*giá|discount|promo|coupon|voucher|mã\s*giảm|đơn\s*hàng|order\s*(id|no)|invoice|hóa\s*đơn|tổng\s*tiền|total)/i;
   const nearKeyword = /(code|otp|mã|xác\s*thực|verification|passcode)\s*[:=\-–—]?\s*$/i;
@@ -296,8 +311,58 @@ function extractOtp(text) {
 
     if (!best || score > best.score) best = { value: value, score: score };
   }
+  return best;
+}
 
-  return best && best.score >= 2 ? best.value : null;
+function bestAlphanumericCandidate(body, otpKeyword) {
+  const noisyContext =
+    /(giảm\s*giá|discount|promo|coupon|voucher|mã\s*giảm|đơn\s*hàng|order|invoice|hóa\s*đơn|tổng\s*tiền|total|receipt|tracking|booking)/i;
+  const nearKeyword = /(code|otp|mã|pin|passcode|verification)\s*[:=\-–—]?\s*$/i;
+  // Tiền tố hay gặp ở mã sản phẩm / thuật ngữ, không phải OTP.
+  const noisePrefix = /^(covid|http|https|sha|iso|utf|smtp|imap|oauth|html|json|xml|sku|inv|ref|ord|txn|api|www)/i;
+  const re = /[A-Za-z0-9]{6,8}/g;
+
+  let best = null;
+  let match;
+  while ((match = re.exec(body)) !== null) {
+    const value = match[0];
+    const start = match.index;
+    const end = start + value.length;
+    const prev = start > 0 ? body.charAt(start - 1) : "";
+    const next = end < body.length ? body.charAt(end) : "";
+
+    // Phải là một token độc lập, không nằm trong chuỗi dài / email / URL / hashtag.
+    if (/[A-Za-z0-9]/.test(prev) || /[A-Za-z0-9]/.test(next)) continue;
+    if (prev === "#" || prev === "@" || prev === "/" || prev === ".") continue;
+    if (next === "@" || next === "/") continue;
+    if (next === "." && /[A-Za-z]/.test(body.charAt(end + 1))) continue;
+
+    if (!/\d/.test(value) || !/[A-Za-z]/.test(value)) continue;
+
+    const before = body.slice(Math.max(0, start - 50), start);
+
+    let score = 0;
+    if (value.length === 6) score += 5;
+    else if (value.length === 7) score += 3;
+    else score += 2;
+
+    const digits = (value.match(/\d/g) || []).length;
+    if (digits >= 2) score += 2;
+    if (digits >= 3) score += 1;
+
+    if (/^[A-Z0-9]+$/.test(value)) score += 2;        // toàn chữ hoa + số: giống mã OTP
+    else if (/^[a-z0-9]+$/.test(value)) score -= 1;    // toàn chữ thường + số: dễ là username
+
+    if (nearKeyword.test(before)) score += 5;
+    if (otpKeyword.test(before.slice(-40))) score += 4;
+    if (noisePrefix.test(value)) score -= 8;
+    if (/^[a-z]{3,}\d+$/.test(value)) score -= 5;      // user123, order456 (chữ thường)
+    if (noisyContext.test(before.slice(-45))) score -= 6;
+    if (/(tháng|năm|ngày|giờ|month|year|date|hour|điện\s*thoại|phone)/i.test(before.slice(-25))) score -= 4;
+
+    if (!best || score > best.score) best = { value: value, score: score };
+  }
+  return best;
 }
 
 /* ------------------------------------------------------------------- errors */

@@ -4,6 +4,8 @@ dist/
 *.crx
 *.pem
 
+node_modules/
+
 # Bản v1 (Apps Script): chứa SECRET_KEY thật trong popup.js/Code.gs.
 # Giữ trên máy, không đưa lên repo.
 gmail-otp-personal/

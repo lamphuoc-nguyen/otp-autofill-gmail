@@ -11,8 +11,9 @@ E:\OTPgetter\
 ├── extension\                 ← thư mục nạp vào trình duyệt / nội dung gói .zip
 │   ├── manifest.json
 │   ├── background.js          ← OAuth token + Gmail API + tách mã OTP
+│   ├── autofill.js            ← nhận diện ô OTP (shadow DOM, contenteditable) + điền
 │   ├── shared.js              ← đăng nhập / đăng xuất
-│   ├── popup.html · popup.js  ← giao diện chính + logic điền mã
+│   ├── popup.html · popup.js  ← giao diện chính
 │   ├── options.html · options.js
 │   └── icons\                 ← 16/32/48/128 PNG (sinh bằng tools/gen-icons.mjs)
 ├── store\
@@ -24,7 +25,9 @@ E:\OTPgetter\
 ├── tools\
 │   ├── gen-key.mjs            ← tạo khoá + extension ID cố định
 │   ├── gen-icons.mjs
-│   └── build.ps1              ← đóng gói .zip
+│   ├── build.ps1              ← đóng gói .zip
+│   └── test-*.mjs             ← test parser, Gmail API, DOM (jsdom)
+├── package.json               ← npm test / npm run build
 ├── keys\                      ← KHOÁ RIÊNG, không commit, phải sao lưu
 ├── apps-script\Code.gs        ← bản v1 (chỉ còn để tham khảo)
 └── gmail-otp-personal\        ← bản v1, chỉ có trên máy (không đưa lên repo)
@@ -44,6 +47,21 @@ E:\OTPgetter\
 
 Phần lõi giữ nguyên và vẫn tốt: nhận diện ô OTP (kể cả dãy 6 ô), điền được với React/Vue, chấm
 điểm ứng viên để không bắt nhầm năm/giá tiền/mã giảm giá.
+
+## Nhận diện ô OTP
+
+Extension tìm ô nhập theo thứ tự ưu tiên, chạy trong **mọi frame** và **xuyên shadow DOM (open)**:
+
+1. Dãy ô `maxlength=1` (kiểu 6 ô) — gõ lần lượt từng ô.
+2. Ô đang focus có dấu hiệu OTP.
+3. Ô có `autocomplete="one-time-code"` hoặc tên/id/aria-label chứa `otp`, `verification`,
+   `passcode`, `mã xác thực`…
+4. Lượt nới: ô vừa bấm, rồi ô `inputmode="numeric"` + `maxlength` 4–8.
+
+Loại trừ: `type=email/password`, ô `zip/postal/cvv/promo`, ô tìm kiếm.
+
+Hỗ trợ cả `contenteditable` (khung soạn thảo của framework) và mã OTP **chữ-số** (`A1B2C3`),
+không chỉ 6 chữ số.
 
 ---
 
@@ -103,6 +121,15 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1
 
 Ra `dist/otp-autofill-gmail-2.0.0.zip` — nộp cùng một tệp cho cả hai store.
 
+Kiểm thử trước khi đóng gói (cần Node ≥ 18, chạy `npm install` một lần):
+
+```powershell
+npm test
+```
+
+39 test: tách mã số/chữ-số, luồng gọi Gmail API, và nhận diện ô OTP trên DOM thật (jsdom),
+gồm cả shadow DOM và `contenteditable`.
+
 Hướng dẫn đầy đủ từng bước (đăng ký tài khoản dev, listing, screenshot, Data usage, thời gian
 duyệt): **`store/submission-checklist.md`**.
 
@@ -145,7 +172,8 @@ mới và toàn bộ người dùng cũ không nhận được cập nhật. Sao
 | Đăng nhập lại mỗi tuần | Đúng hành vi của OAuth app ở chế độ **Testing** (refresh token 7 ngày) |
 | Không điền được, chỉ copy | Trang hệ thống (chrome://, edge://, PDF, store) không cho chèn script → Ctrl+V |
 | Popup báo lỗi mạng | Gmail API không truy cập được: kiểm tra mạng/proxy/firewall |
-| Ô OTP là `contenteditable` hoặc nằm trong shadow DOM | Chưa hỗ trợ — copy mã rồi dán tay |
+| Ô OTP nằm trong **closed** shadow root | Trình duyệt không cho truy cập — copy mã rồi dán tay |
+| OTP dạng chữ-số có dấu gạch (`ABC-123456`) | Chưa hỗ trợ nhóm có dấu phân cách — copy mã rồi dán tay |
 
 ## Ghi chú về bản 1.0
 

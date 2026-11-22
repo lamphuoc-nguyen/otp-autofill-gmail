@@ -37,7 +37,9 @@ xác thực và điền vào ô nhập trên trang đang mở. Không cần mở
 
 ■ ĐIỂM ĐÁNG CHÚ Ý
 • Nhận diện ô OTP thông minh: ưu tiên autocomplete="one-time-code", nhận cả dãy 6 ô nhập
-  riêng lẻ, bỏ qua ô email/mật khẩu/mã bưu chính/CVV.
+  riêng lẻ, tìm được ô nằm trong shadow DOM và ô contenteditable của các framework hiện đại,
+  bỏ qua ô email/mật khẩu/mã bưu chính/CVV/ô tìm kiếm.
+• Hỗ trợ cả mã chữ-số (A1B2C3, X7K9P2), không chỉ 6 chữ số.
 • Điền được cả với React/Vue: dùng native value setter + InputEvent nên state của trang
   cập nhật đúng, không chỉ hiện chữ trên màn hình.
 • Tự chọn mã đúng: chấm điểm ứng viên, tránh nhầm năm (2026), giá tiền, mã giảm giá, số đơn hàng.
@@ -57,7 +59,9 @@ xác thực và điền vào ô nhập trên trang đang mở. Không cần mở
 ■ GIỚI HẠN ĐÃ BIẾT
 • Chỉ đọc thư trong khoảng thời gian bạn đặt (mặc định 5 phút) — đây là lựa chọn thiết kế để
   giảm thiểu dữ liệu, không phải để đọc hộp thư của bạn.
-• Chỉ hỗ trợ mã OTP dạng số 4–8 chữ số.
+• Hỗ trợ mã số 4–8 chữ số và mã chữ-số 6–8 ký tự (ví dụ A1B2C3). Chưa hỗ trợ mã có dấu
+  phân cách kiểu ABC-123456.
+• Không đọc được ô nằm trong closed shadow root (giới hạn bảo mật của trình duyệt).
 • Trang hệ thống (chrome://, edge://, Chrome Web Store, trình xem PDF) không cho extension thao
   tác — mã vẫn được copy sẵn để bạn dán.
 • Cần kết nối mạng để gọi Gmail API.

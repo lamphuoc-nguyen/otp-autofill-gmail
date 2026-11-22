@@ -34,7 +34,9 @@ switching, no manual copy and paste.
 
 ■ WHAT MAKES IT GOOD
 • Smart field detection: prefers autocomplete="one-time-code", handles six single-character
-  boxes, skips email/password/zip/CVV fields.
+  boxes, finds inputs inside shadow DOM and contenteditable editors, skips email/password/zip/CVV
+  and search fields.
+• Handles alphanumeric codes (A1B2C3, X7K9P2), not just six-digit numbers.
 • Works with React and Vue: uses the native value setter plus InputEvent, so the page state
   actually updates instead of showing text that gets discarded on submit.
 • Picks the right number: candidate scoring avoids years (2026), prices, discount codes and
@@ -55,7 +57,9 @@ switching, no manual copy and paste.
 ■ KNOWN LIMITATIONS
 • Only reads messages inside the time window you configure (5 minutes by default) — a data
   minimisation choice, not a way to read your mailbox.
-• Supports numeric OTPs of 4 to 8 digits.
+• Supports 4–8 digit numeric codes and 6–8 character alphanumeric codes (e.g. A1B2C3).
+  Hyphen-separated codes such as ABC-123456 are not supported yet.
+• Cannot reach fields inside a closed shadow root (a browser security limit).
 • Browser system pages (chrome://, edge://, the web store, the PDF viewer) do not allow injection;
   the code is still copied to your clipboard.
 • Requires a network connection to call the Gmail API.

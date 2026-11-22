@@ -13,18 +13,20 @@
     font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   .card {
-    width: 100%; max-width: 420px; background: #fff; border-radius: 14px;
+    width: 100%; max-width: 440px; background: #fff; border-radius: 14px;
     box-shadow: 0 10px 30px rgba(17,24,39,.08); padding: 28px;
   }
   h1 { font-size: 19px; margin: 0 0 6px; }
   p.sub { color: var(--muted); margin: 0 0 22px; font-size: 13px; }
   label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
-  input.code {
+  input.code, .editable {
     width: 100%; padding: 12px 14px; font: 600 20px/1.2 ui-monospace, Consolas, monospace;
     letter-spacing: .22em; text-align: center; border: 1px solid var(--line);
     border-radius: 9px; background: #fafafa;
   }
-  input.code:focus { outline: 2px solid var(--blue); outline-offset: 1px; background: #fff; }
+  input.code { letter-spacing: .22em; }
+  .editable { min-height: 48px; outline: none; }
+  input.code:focus, .editable:focus { outline: 2px solid var(--blue); outline-offset: 1px; background: #fff; }
   .boxes { display: flex; gap: 8px; }
   .boxes input {
     width: 100%; padding: 12px 0; text-align: center;
@@ -36,8 +38,9 @@
     width: 100%; margin-top: 18px; padding: 11px; border: 0; border-radius: 9px;
     background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
   }
-  .switch { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-  .switch label { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 0; }
+  .modes { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; }
+  .modes p { color: var(--muted); margin: 0 0 8px; }
+  .modes label { display: flex; align-items: center; gap: 8px; font-weight: 400; margin-bottom: 6px; }
   .result { margin-top: 14px; font-size: 13px; min-height: 20px; color: #15803d; }
   .hint { margin-top: 10px; font-size: 12px; color: var(--muted); }
   [hidden] { display: none !important; }
@@ -52,27 +55,36 @@
       <div id="singleWrap">
         <label for="otp">Mã xác thực</label>
         <input class="code" id="otp" name="otp" autocomplete="one-time-code"
-               inputmode="numeric" maxlength="6" placeholder="······" />
+               inputmode="text" maxlength="8" placeholder="A1B2C3" />
       </div>
 
       <div id="boxesWrap" hidden>
         <label>Mã xác thực (6 ô)</label>
         <div class="boxes">
-          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 1" />
-          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 2" />
-          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 3" />
-          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 4" />
-          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 5" />
-          <input maxlength="1" inputmode="numeric" aria-label="Chữ số 6" />
+          <input maxlength="1" aria-label="Ký tự 1" />
+          <input maxlength="1" aria-label="Ký tự 2" />
+          <input maxlength="1" aria-label="Ký tự 3" />
+          <input maxlength="1" aria-label="Ký tự 4" />
+          <input maxlength="1" aria-label="Ký tự 5" />
+          <input maxlength="1" aria-label="Ký tự 6" />
         </div>
+      </div>
+
+      <div id="editableWrap" hidden>
+        <label>Mã xác thực (contenteditable)</label>
+        <div class="editable" contenteditable="true" role="textbox"
+             aria-label="Mã xác thực" data-placeholder="A1B2C3"></div>
       </div>
 
       <button type="submit">Xác nhận</button>
       <div class="result" id="result"></div>
     </form>
 
-    <div class="switch">
-      <label><input type="checkbox" id="toggleBoxes" /> Dùng kiểu 6 ô riêng lẻ</label>
+    <div class="modes">
+      <p>Kiểu ô nhập (để thử các nhánh nhận diện):</p>
+      <label><input type="radio" name="mode" value="single" checked /> Một ô, autocomplete=one-time-code</label>
+      <label><input type="radio" name="mode" value="boxes" /> Sáu ô 1 ký tự</label>
+      <label><input type="radio" name="mode" value="editable" /> contenteditable</label>
       <div class="hint">Bấm vào ô mã, rồi bấm Alt + Shift + O.</div>
     </div>
   </main>
@@ -81,20 +93,34 @@
   const form = document.getElementById("form");
   const singleWrap = document.getElementById("singleWrap");
   const boxesWrap = document.getElementById("boxesWrap");
+  const editableWrap = document.getElementById("editableWrap");
   const result = document.getElementById("result");
-  const toggle = document.getElementById("toggleBoxes");
 
-  toggle.addEventListener("change", () => {
-    singleWrap.hidden = toggle.checked;
-    boxesWrap.hidden = !toggle.checked;
+  function currentMode() {
+    const checked = form.querySelector('input[name="mode"]:checked');
+    return checked ? checked.value : "single";
+  }
+
+  function applyMode() {
+    const mode = currentMode();
+    singleWrap.hidden = mode !== "single";
+    boxesWrap.hidden = mode !== "boxes";
+    editableWrap.hidden = mode !== "editable";
     result.textContent = "";
+  }
+
+  form.querySelectorAll('input[name="mode"]').forEach((radio) => {
+    radio.addEventListener("change", applyMode);
   });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    const mode = currentMode();
     let value = "";
-    if (toggle.checked) {
+    if (mode === "boxes") {
       value = Array.from(boxesWrap.querySelectorAll("input")).map((i) => i.value).join("");
+    } else if (mode === "editable") {
+      value = editableWrap.querySelector(".editable").textContent.trim();
     } else {
       value = document.getElementById("otp").value;
     }

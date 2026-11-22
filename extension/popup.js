@@ -1,6 +1,7 @@
 /* ============================== Phần chạy trong popup ============================== */
 const statusEl = document.getElementById("status");
 const btnEl = document.getElementById("fetchBtn");
+const signInBtn = document.getElementById("signInBtn");
 const accountEl = document.getElementById("account");
 const signOutBtn = document.getElementById("signOutBtn");
 const codeEl = document.getElementById("code");
@@ -33,19 +34,27 @@ function setSignedOut() {
   authorized = false;
   accountEl.textContent = "Chưa đăng nhập";
   signOutBtn.hidden = true;
-  btnEl.textContent = "Đăng nhập bằng Google";
+  // Nút "Đăng nhập bằng Google" theo chuẩn Google Sign-in branding guidelines.
+  if (signInBtn) {
+    signInBtn.hidden = false;
+    signInBtn.disabled = false;
+  }
+  btnEl.hidden = true;
 }
 
 function setSignedIn(email) {
   authorized = true;
   accountEl.textContent = email || "Đã kết nối Gmail";
   signOutBtn.hidden = false;
+  if (signInBtn) signInBtn.hidden = true;
+  btnEl.hidden = false;
   btnEl.textContent = "Lấy & điền mã OTP";
 }
 
 /* ------------------------------- đăng nhập ------------------------------- */
 async function signIn() {
   btnEl.disabled = true;
+  if (signInBtn) signInBtn.disabled = true;
   setStatus("Đang mở trang đăng nhập Google...");
   try {
     await OtpAuth.getToken(true);
@@ -62,11 +71,13 @@ async function signIn() {
       setStatus("Không đăng nhập được: " + msg, "error");
     }
     btnEl.disabled = false;
+    if (signInBtn) signInBtn.disabled = false;
     return;
   }
   const st = await send({ type: "auth:status" }).catch(() => null);
   setSignedIn(st && st.email);
   btnEl.disabled = false;
+  if (signInBtn) signInBtn.disabled = false;
   runAutofill();
 }
 
@@ -216,8 +227,11 @@ async function runAutofill() {
 /* ------------------------------- sự kiện -------------------------------- */
 btnEl.addEventListener("click", () => {
   if (authorized) runAutofill();
-  else signIn();
 });
+
+if (signInBtn) {
+  signInBtn.addEventListener("click", signIn);
+}
 
 signOutBtn.addEventListener("click", signOut);
 

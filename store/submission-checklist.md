@@ -79,6 +79,21 @@ Kết quả mong đợi:
 4. Kết quả: màn hình consent hiện **tên + logo app** thay vì chỉ tên miền.
    *(Màn hình "unverified" vẫn còn nếu chưa verify data access — đó là chuyện của đường D.)*
 
+### 0b-ter. Brand verification bị fail ("Your branding is not being shown to users")
+
+Google liệt kê các lỗi cụ thể ngay dưới tiêu đề. Đọc đúng danh sách đó, rồi đối chiếu:
+
+| Lỗi thường gặp | Cách sửa |
+|---|---|
+| *"Domain ownership could not be verified"* / *"homepage domain is not verified"* | Verify trong **Search Console** (bước 2 ở trên) bằng đúng account là Project Owner/Editor. Đây là nguyên nhân **số 1**. |
+| *"Homepage does not link to a privacy policy"* / *"privacy policy URL does not match"* | Link trên homepage phải là **URL tuyệt đối** `https://otp-autofill-privacy.vercel.app/` (không dùng `href="/"`), và **trùng khớp chính xác** với ô Privacy policy trong Branding. |
+| *"Privacy policy not accessible"* | Policy phải mở được không cần đăng nhập (đã tắt Vercel SSO protection) và phải nằm **cùng domain** với homepage. |
+| *"App name/logo issue"* | Tên phải có trên homepage; logo vuông, 120×120 chuẩn, ≤1MB, không chữ sai tên app. Nếu Google báo tên vi phạm trademark → đổi thành `OTP Autofill` (tên store listing vẫn giữ nguyên). |
+| *"Google branding guidelines not followed"* | Nút đăng nhập phải theo chuẩn **Sign in with Google**: nền trắng, viền #dadce0, chữ #3c4043, logo G 4 màu chính chủ, chữ "Đăng nhập bằng Google" — đã sửa trong `extension/popup.html`. |
+| *"In-product privacy notification missing"* | Phải có thông báo quyền riêng tư **ngay trong giao diện extension** — đã có trong popup và trang Cài đặt (`extension/options.html`). |
+
+Sau khi sửa: bấm **Verify branding** lại → khi pass, bấm **Publish branding** (trong 7 ngày).
+
 ---
 
 ## 1. Chuẩn bị một lần

@@ -45,7 +45,7 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 Copy-Item $src $stage -Recurse
 
 # Bỏ tệp không cần cho store
-Get-ChildItem $stage -Recurse -File | Where-Object { $_.Extension -in ".map", ".md" } |
+Get-ChildItem $stage -Recurse -File | Where-Object { $_.Extension -in ".map", ".md", ".lnk", ".zip", ".url", ".exe" } |
     Remove-Item -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $stage "config.example.js") -Force -ErrorAction SilentlyContinue
 

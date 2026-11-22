@@ -9,6 +9,11 @@ node_modules/
 # Cấu hình OAuth thật (chứa client secret). Dùng config.example.js làm mẫu.
 extension/config.js
 
+# Gói nén tự tạo trong thư mục gốc / file rác trong extension (chứa config.js thật)
+extension.zip
+*.lnk
+extension/**/*.zip
+
 # Vercel CLI: thông tin project liên kết, không cần commit
 .vercel/
 site/.vercel/

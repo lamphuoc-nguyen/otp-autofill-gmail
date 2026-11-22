@@ -167,10 +167,26 @@ nút **Thử lấy mã ngay**, đăng xuất.
 ## Phần 4 — Đóng gói và publish
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\build.ps1
+npm run build        # → dist/otp-autofill-gmail-2.0.0-chrome.zip
+npm run build:edge   # → dist/otp-autofill-gmail-2.0.0-edge.zip
 ```
 
-Ra `dist/otp-autofill-gmail-2.0.0.zip` — nộp cùng một tệp cho cả hai store.
+**Phải build 2 gói khác nhau**, vì hai store yêu cầu khác nhau:
+
+| Gói | Trường `key` trong manifest | Extension ID | Nộp cho |
+|---|---|---|---|
+| `-chrome` | **giữ** | cố định `odkafeindiambcbpjgjclphcaipfdoen` | Chrome Web Store |
+| `-edge` | **bỏ** | Edge tự sinh (ngẫu nhiên) | Edge Add-ons |
+
+Lý do: validation của Edge từ chối package có `key`
+(*"The manifest shouldn't contain the key field"*), còn Chrome cần `key` để giữ extension ID
+cố định qua các lần cập nhật.
+
+**Hệ quả với OAuth:** extension ID quyết định redirect URI
+(`https://<extension-id>.chromiumapp.org/`). Gói Edge có ID mới → **phải thêm redirect URI
+của Edge vào Google Cloud Console** (Authorized redirect URIs của OAuth client loại
+*Web application*) trước khi người dùng đăng nhập được trên Edge. Lấy Edge extension ID ở trang
+**Extension overview** sau khi upload. Các bước chi tiết: `store/submission-checklist.md`.
 
 Kiểm thử trước khi đóng gói (cần Node ≥ 18, chạy `npm install` một lần):
 
@@ -217,9 +233,12 @@ Ba mức phát hành, chọn theo nhu cầu:
 
 ## Bảo mật khoá
 
-`keys/extension-key.pem` là khoá ký extension. Mất khoá = mất extension ID = phải tạo OAuth client
-mới và toàn bộ người dùng cũ không nhận được cập nhật. Sao lưu ở nơi an toàn, **không** commit,
-**không** đưa vào tệp zip.
+`keys/extension-key.pem` là khoá ký extension. Mất khoá = mất extension ID của bản **Chrome**
+(= `odkafeindiambcbpjgjclphcaipfdoen`) = phải tạo OAuth client mới và toàn bộ người dùng cũ
+không nhận được cập nhật. Sao lưu ở nơi an toàn, **không** commit, **không** đưa vào tệp zip.
+
+Gói nộp Edge (`npm run build:edge`) cố tình **không** chứa `key` vì Microsoft từ chối package có
+trường này — Edge tự sinh extension ID riêng.
 
 ## Khắc phục nhanh
 

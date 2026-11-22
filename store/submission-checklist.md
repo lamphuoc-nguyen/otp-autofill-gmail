@@ -88,10 +88,20 @@ Nếu bước đăng nhập báo `bad client id` / `invalid_client`: `clientId` 
 ## 4. Đóng gói
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\build.ps1
+npm run build        # → dist/otp-autofill-gmail-2.0.0-chrome.zip
+npm run build:edge   # → dist/otp-autofill-gmail-2.0.0-edge.zip
 ```
 
-Kết quả: `dist/otp-autofill-gmail-2.0.0.zip`. Nộp đúng tệp này cho cả hai store.
+**Hai gói khác nhau, không dùng chung được:**
+
+| Gói | Trường `key` | Extension ID | Nộp cho |
+|---|---|---|---|
+| `-chrome` | giữ | cố định `odkafeindiambcbpjgjclphcaipfdoen` | Chrome Web Store |
+| `-edge` | bị bỏ | Edge tự sinh (ngẫu nhiên) | Edge Add-ons |
+
+Edge Add-ons từ chối package có `key`:
+*Package Validation Errors: The manifest shouldn't contain the key field.*
+
 Mỗi lần nộp lại **phải tăng `version`** trong `manifest.json` (ví dụ `2.0.1`).
 
 ## 5. Chrome Web Store
@@ -161,8 +171,21 @@ vào **Account settings** thì đó chính là bước này.
 
 1. Partner Center → **Home** (góc trên trái) → mục **Workspaces** → bấm thẻ **Edge**
    → trang **Overview** → **+ Create new extension**.
-2. Kéo thả `dist/otp-autofill-gmail-2.0.0.zip` vào ô *Drag your package here*.
-3. **Availability**:
+2. **Create new extension** → kéo thả `dist/otp-autofill-gmail-2.0.0-edge.zip` vào ô
+   *Drag your package here*.
+3. **Lấy Edge extension ID** ở trang **Extension overview** (hiện trong Partner Center sau khi
+   upload). Extension ID này quyết định redirect URI OAuth.
+4. **Thêm redirect URI cho Edge** trong Google Cloud Console
+   (<https://console.cloud.google.com/apis/credentials?project=542113066943> → OAuth client loại
+   *Web application* → **Authorized redirect URIs** → Add URI):
+
+   ```
+   https://<edge-extension-id>.chromiumapp.org/
+   ```
+
+   (giữ nguyên URI của Chrome `https://odkafeindiambcbpjgjclphcaipfdoen.chromiumapp.org/`).
+   Chờ vài phút để Google áp dụng, rồi mới thử đăng nhập trên Edge.
+5. **Availability**:
    - **Visibility**: `Public` hoặc `Hidden`. Edge **không có** mức "Unlisted" — `Hidden` = ẩn khỏi
      tìm kiếm, chỉ cài được bằng URL listing (giống Unlisted). Chọn `Hidden` lúc này, chuyển
      `Public` sau khi xong OAuth verification.
@@ -205,12 +228,13 @@ Chỉ làm khi bạn thật sự muốn phát hành công khai.
 ## 8. Cập nhật phiên bản sau này
 
 1. Sửa code → tăng `version` trong `manifest.json`.
-2. `tools\build.ps1` → zip mới.
-3. CWS: item → **Package → Upload new package** → submit.
-4. Edge: extension → **Update → Upload new package** → submit.
+2. `npm run build` (Chrome) và `npm run build:edge` (Edge).
+3. CWS: item → **Package → Upload new package** → upload file `-chrome.zip` → submit.
+4. Edge: extension → **Update → Upload new package** → upload file `-edge.zip` → submit.
 
-Không đổi `key` trong manifest và không xoá `keys/` — đổi khoá là đổi extension ID, mất toàn bộ
-người dùng hiện có và phải tạo OAuth client mới.
+Không đổi `key` trong `extension/manifest.json` và không xoá `keys/` — đổi khoá là đổi extension ID
+của bản Chrome, mất toàn bộ người dùng hiện có và phải tạo OAuth client mới.
+(Bản Edge không chứa `key` nên Edge tự sinh ID; ID đó không đổi khi cập nhật package.)
 
 ## 9. Checklist trước khi bấm Submit
 

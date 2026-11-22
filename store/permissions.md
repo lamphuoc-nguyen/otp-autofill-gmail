@@ -13,13 +13,13 @@ web đang mở. Không có chức năng nào khác.
 
 | Quyền | Vì sao cần | Nếu không có |
 |---|---|---|
-| `identity` | Lấy OAuth token của chính người dùng để gọi Gmail API. Không có cơ chế đăng nhập nào khác. | Không thể xác thực người dùng, không đọc được Gmail. |
+| `identity` | Mở cửa sổ đăng nhập Google (`launchWebAuthFlow`) và lấy redirect URL để nhận mã uỷ quyền. Không có cơ chế đăng nhập nào khác. | Không thể xác thực người dùng, không đọc được Gmail. |
 | `activeTab` | Chỉ truy cập tab người dùng chủ động mở popup/phím tắt — đúng tab họ muốn điền mã. Không xin quyền trên mọi trang. | Không chèn được mã vào trang. |
 | `scripting` | Chèn một hàm duy nhất (`fillOtpOnPage`) vào tab đang mở để đặt giá trị vào ô OTP và phát sự kiện input/change. | Không điền được mã. |
 | `clipboardWrite` | Copy mã vào clipboard làm phương án dự phòng khi trang chặn chèn script (trang hệ thống, PDF, store). | Người dùng phải gõ tay mã. |
 | `storage` | Lưu cục bộ cài đặt (thời gian tìm kiếm, bộ lọc) và email tài khoản. Không đồng bộ, không gửi đi. | Cài đặt mất sau mỗi lần đóng trình duyệt. |
 | Host `https://gmail.googleapis.com/*` | Gọi Gmail API (`users.messages.list`, `users.messages.get`, `users.getProfile`) bằng token của người dùng. | Không đọc được thư. |
-| Host `https://oauth2.googleapis.com/*` | Gọi endpoint thu hồi token khi người dùng bấm Đăng xuất. | Token vẫn còn hiệu lực sau khi đăng xuất. |
+| Host `https://oauth2.googleapis.com/*` | Đổi mã uỷ quyền lấy access/refresh token, làm mới token, và thu hồi token khi người dùng bấm Đăng xuất. | Không đăng nhập được và token vẫn còn hiệu lực sau khi đăng xuất. |
 
 ## 3. Quyền Gmail (OAuth scope)
 

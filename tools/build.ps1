@@ -16,9 +16,13 @@ $slug = "otp-autofill-gmail-$version"
 $stage = Join-Path $dist $slug
 $zip = Join-Path $dist "$slug.zip"
 
-$clientId = $manifest.oauth2.client_id
-if (-not $clientId -or $clientId -like "REPLACE_WITH_YOUR_CLIENT_ID*") {
-    Write-Warning "manifest.json van con oauth2.client_id giu cho. Ban build nay KHONG dang nhap duoc."
+$configPath = Join-Path $src "config.js"
+if (-not (Test-Path $configPath)) {
+    throw "Không thấy extension\config.js"
+}
+$configText = Get-Content $configPath -Raw
+if ($configText -match "REPLACE_WITH_") {
+    Write-Warning "config.js van con gia tri giu cho (clientId/clientSecret). Ban build nay KHONG dang nhap duoc."
 }
 
 New-Item -ItemType Directory -Force -Path $dist | Out-Null

@@ -20,12 +20,6 @@
     "https://gmail.googleapis.com/*",
     "https://oauth2.googleapis.com/*"
   ],
-  "oauth2": {
-    "client_id": "REPLACE_WITH_YOUR_CLIENT_ID.apps.googleusercontent.com",
-    "scopes": [
-      "https://www.googleapis.com/auth/gmail.readonly"
-    ]
-  },
   "background": {
     "service_worker": "background.js"
   },

@@ -36,9 +36,24 @@ function gmailMessage(id, ageMs, bodyText) {
   };
 }
 
-function makeContext({ messages, profileEmail = "me@example.com", settings, failFirstList = false }) {
-  const store = settings ? { settings } : {};
+function makeContext(options) {
+  const opts = Object.assign(
+    { messages: [], profileEmail: "me@example.com", settings: null, failFirstList: false, seedAuth: true, expiredAccessToken: false, refreshFails: false },
+    options || {}
+  );
+
+  const store = {};
+  if (opts.settings) store.settings = opts.settings;
+  if (opts.seedAuth) {
+    store["auth.token"] = {
+      accessToken: "test-token",
+      expiresAt: Date.now() + (opts.expiredAccessToken ? -1000 : 3600 * 1000),
+      refreshToken: "test-refresh"
+    };
+  }
+
   let listCalls = 0;
+  const tokenCalls = [];
 
   const response = (status, body) => ({
     ok: status >= 200 && status < 300,
@@ -46,21 +61,29 @@ function makeContext({ messages, profileEmail = "me@example.com", settings, fail
     text: async () => (typeof body === "string" ? body : JSON.stringify(body))
   });
 
-  const fetch = async (rawUrl) => {
+  const fetch = async (rawUrl, init) => {
     const url = String(rawUrl);
-    if (url.includes("/profile")) {
-      return response(200, { emailAddress: profileEmail });
+
+    if (url.indexOf("oauth2.googleapis.com/token") !== -1) {
+      tokenCalls.push(new URLSearchParams(init.body));
+      if (opts.refreshFails) {
+        return response(400, { error: "invalid_grant", error_description: "Token has been expired or revoked." });
+      }
+      return response(200, { access_token: "refreshed-token", expires_in: 3600 });
     }
-    if (url.includes("/messages?")) {
+    if (url.indexOf("/profile") !== -1) {
+      return response(200, { emailAddress: opts.profileEmail });
+    }
+    if (url.indexOf("/messages?") !== -1) {
       listCalls++;
-      if (failFirstList && listCalls === 1) {
+      if (opts.failFirstList && listCalls === 1) {
         return response(401, { error: { status: "UNAUTHENTICATED", message: "Invalid Credentials" } });
       }
-      return response(200, { messages: messages.map((m) => ({ id: m.id })) });
+      return response(200, { messages: opts.messages.map((m) => ({ id: m.id })) });
     }
     const match = url.match(/\/messages\/([^?]+)/);
     if (match) {
-      const found = messages.find((m) => m.id === match[1]);
+      const found = opts.messages.find((m) => m.id === match[1]);
       return found ? response(200, found) : response(404, { error: { message: "Not Found" } });
     }
     return response(404, { error: { message: "unexpected url " + url } });
@@ -69,20 +92,26 @@ function makeContext({ messages, profileEmail = "me@example.com", settings, fail
   const context = {
     console,
     TextDecoder,
-    atob: (v) => Buffer.from(String(v), "base64").toString("binary"),
+    TextEncoder,
+    URL,
+    URLSearchParams,
+    crypto: globalThis.crypto,
+    btoa: (value) => Buffer.from(String(value), "binary").toString("base64"),
+    atob: (value) => Buffer.from(String(value), "base64").toString("binary"),
     importScripts: noop,
     fetch,
     self: {},
-    chrome: {      runtime: {
+    chrome: {
+      runtime: {
         onMessage: { addListener: noop },
         onInstalled: { addListener: noop },
-        getManifest: () => ({ oauth2: { client_id: "test" } }),
+        getManifest: () => ({}),
         openOptionsPage: noop,
         lastError: undefined
       },
       identity: {
-        getAuthToken: (_opts, cb) => cb("test-token"),
-        removeCachedAuthToken: (_opts, cb) => cb && cb()
+        getRedirectURL: () => "https://test.chromiumapp.org/",
+        launchWebAuthFlow: (_opts, cb) => cb("https://test.chromiumapp.org/?code=x&state=y")
       },
       storage: {
         local: {
@@ -97,15 +126,27 @@ function makeContext({ messages, profileEmail = "me@example.com", settings, fail
   };
 
   context.self = context;
-  context.importScripts = (file) =>
-    vm.runInContext(fs.readFileSync(path.join(root, "extension", file), "utf8"), context);
+  context.importScripts = (...files) => {
+    for (const file of files) {
+      vm.runInContext(fs.readFileSync(path.join(root, "extension", file), "utf8"), context);
+    }
+  };
 
   vm.createContext(context);
   vm.runInContext(source, context);
-  return { context, store, listCalls: () => listCalls };
+  return { context, store, listCalls: () => listCalls, tokenCalls: () => tokenCalls };
 }
 
-const fetchOtp = (context) => vm.runInContext("handleMessage", context)({ type: "otp:fetch" });
+const fetchOtp = async (context) => {
+  const handle = vm.runInContext("handleMessage", context);
+  const normalize = vm.runInContext("normalizeError", context);
+  try {
+    return await handle({ type: "otp:fetch" });
+  } catch (err) {
+    // Giống listener thật: lỗi được chuyển thành phản hồi { ok:false, error }.
+    return { ok: false, error: normalize(err) };
+  }
+};
 
 let passed = 0;
 let failed = 0;
@@ -155,7 +196,7 @@ await check("tôn trọng lookbackMinutes trong settings", async () => {
 });
 
 await check("tự làm mới token khi gặp 401", async () => {
-  const { context, listCalls } = makeContext({
+  const { context, listCalls, tokenCalls } = makeContext({
     failFirstList: true,
     messages: [gmailMessage("m1", 15 * 1000, "Your verification code is 424242")]
   });
@@ -163,6 +204,7 @@ await check("tự làm mới token khi gặp 401", async () => {
   assert.equal(data.ok, true);
   assert.equal(data.code, "424242");
   assert.ok(listCalls() >= 2, "phải gọi lại danh sách sau khi refresh token");
+  assert.equal(tokenCalls()[0].get("grant_type"), "refresh_token");
 });
 
 await check("cache email tài khoản vào storage", async () => {
@@ -178,6 +220,21 @@ await check("không có thư nào → trả về code null", async () => {
   const data = await fetchOtp(context);
   assert.equal(data.ok, true);
   assert.equal(data.code, null);
+});
+
+await check("chưa đăng nhập → báo auth-required", async () => {
+  const { context } = makeContext({ seedAuth: false });
+  const data = await fetchOtp(context);
+  assert.equal(data.ok, false);
+  assert.equal(data.error.code, "auth-required");
+});
+
+await check("refresh token bị thu hồi → auth-required và xoá token", async () => {
+  const { context, store } = makeContext({ expiredAccessToken: true, refreshFails: true });
+  const data = await fetchOtp(context);
+  assert.equal(data.ok, false);
+  assert.equal(data.error.code, "auth-required");
+  assert.equal(store["auth.token"], undefined);
 });
 
 console.log("\n" + passed + " passed, " + failed + " failed");

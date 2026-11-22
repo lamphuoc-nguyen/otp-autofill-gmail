@@ -68,8 +68,13 @@ không chỉ 6 chữ số.
 ## Phần 1 — Tạo OAuth client (làm một lần)
 
 Extension đã có **extension ID cố định**: `odkafeindiambcbpjgjclphcaipfdoen`
-(suy ra từ trường `key` trong `manifest.json`). Nhờ vậy một client ID dùng được cho cả Chrome,
+(suy ra từ trường `key` trong `manifest.json`). Nhờ vậy một client dùng được cho cả Chrome,
 Edge và bản dev trên máy.
+
+> **Vì sao client loại "Web application" mà không phải "Chrome Extension"?**
+> Microsoft Edge **không hỗ trợ** `chrome.identity.getAuthToken` (chỉ Chrome có). Extension dùng
+> `chrome.identity.launchWebAuthFlow` + PKCE, chạy được trên cả hai trình duyệt, và luồng này cần
+> `client_id` + `client_secret` của client **Web application**.
 
 1. Mở <https://console.cloud.google.com> → **New Project** → tên `OTP Autofill`.
 2. **APIs & Services → Library** → **Gmail API** → **Enable**.
@@ -78,18 +83,25 @@ Edge và bản dev trên máy.
    - **Scopes** → thêm `https://www.googleapis.com/auth/gmail.readonly`.
    - **Test users** → thêm địa chỉ Gmail bạn dùng để thử.
 4. **Credentials → Create credentials → OAuth client ID**:
-   - Application type: **Chrome Extension**
-   - **Item ID**: `odkafeindiambcbpjgjclphcaipfdoen`
-5. Copy Client ID, dán vào `extension/manifest.json`:
+   - Application type: **Web application**
+   - Name: `OTP Autofill`
+   - **Authorized redirect URIs → Add URI**:
+     `https://odkafeindiambcbpjgjclphcaipfdoen.chromiumapp.org/`
+     (đúng từng ký tự, có dấu `/` ở cuối — đây là `chrome.identity.getRedirectURL()`)
+5. Copy **Client ID** và **Client secret**, dán vào `extension/config.js`:
 
-```json
-"oauth2": {
-  "client_id": "1234567890-abcdef.apps.googleusercontent.com",
-  "scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
-}
+```js
+self.OTP_CONFIG = {
+  clientId: "1234567890-abcdef.apps.googleusercontent.com",
+  clientSecret: "GOCSPX-..."
+};
 ```
 
-> Chưa có sẵn client ID thì extension vẫn cài được nhưng bấm đăng nhập sẽ báo lỗi client ID —
+> Client secret nằm trong gói extension nên ai cài cũng đọc được — nhưng nó không đủ để mạo danh
+> người dùng: luồng dùng PKCE và redirect URI cố định, và mỗi người vẫn phải tự đăng nhập. Đây là
+> cách duy nhất để một extension chạy được trên cả Chrome và Edge.
+
+> Chưa điền `config.js` thì extension vẫn cài được nhưng bấm đăng nhập sẽ báo lỗi cấu hình —
 > đó là dấu hiệu bạn chưa làm bước này.
 
 ## Phần 2 — Nạp và chạy thử
@@ -127,7 +139,7 @@ Kiểm thử trước khi đóng gói (cần Node ≥ 18, chạy `npm install` m
 npm test
 ```
 
-39 test: tách mã số/chữ-số, luồng gọi Gmail API, và nhận diện ô OTP trên DOM thật (jsdom),
+41 test: tách mã số/chữ-số, luồng gọi Gmail API, và nhận diện ô OTP trên DOM thật (jsdom),
 gồm cả shadow DOM và `contenteditable`.
 
 Hướng dẫn đầy đủ từng bước (đăng ký tài khoản dev, listing, screenshot, Data usage, thời gian
@@ -165,7 +177,8 @@ mới và toàn bộ người dùng cũ không nhận được cập nhật. Sao
 
 | Thông báo / hiện tượng | Nguyên nhân & cách sửa |
 |---|---|
-| `bad client id` khi đăng nhập | `client_id` trong manifest chưa đúng, hoặc chưa reload extension sau khi sửa manifest |
+| `redirect_uri_mismatch` khi đăng nhập | Redirect URI trong Google Cloud Console chưa đúng — phải là `https://odkafeindiambcbpjgjclphcaipfdoen.chromiumapp.org/` (có `/` cuối) |
+| `invalid_client` / `bad client` | `clientId` hoặc `clientSecret` trong `extension/config.js` sai, hoặc chưa reload extension sau khi sửa |
 | `Gmail API chưa bật cho OAuth client` | Chưa **Enable** Gmail API trong Google Cloud Console |
 | `Tài khoản chưa cấp quyền đọc Gmail` | Scope bị bỏ khi consent → Đăng xuất rồi đăng nhập lại, chọn **Cho phép** |
 | `Không có mã OTP mới trong 5 phút qua` | Thư cũ hơn cửa sổ thời gian → tăng trong Cài đặt; hoặc thư nằm ngoài hộp thư đến và đang bật *Chỉ hộp thư đến* |

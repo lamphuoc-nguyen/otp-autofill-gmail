@@ -111,13 +111,15 @@
     <h2>Quyền riêng tư</h2>
     <p class="note">
       Extension chỉ gửi yêu cầu tới <code>gmail.googleapis.com</code> bằng token của chính bạn, với quyền
-      <code>gmail.readonly</code>. Mã OTP và nội dung thư <b>không</b> được lưu, không gửi đi đâu, và bị xoá khỏi
-      bộ nhớ ngay khi popup đóng. Cài đặt được lưu cục bộ bằng <code>chrome.storage.local</code>.
-      Bạn có thể thu hồi quyền bất cứ lúc nào bằng nút Đăng xuất hoặc tại
+      <code>gmail.readonly</code>. Nội dung thư và mã OTP <b>không</b> được lưu, không gửi đi đâu, và bị xoá
+      khỏi bộ nhớ ngay khi popup đóng. Access token và refresh token được lưu cục bộ bằng
+      <code>chrome.storage.local</code> để không phải đăng nhập lại mỗi lần mở trình duyệt; cài đặt cũng
+      lưu ở đó. Bạn có thể thu hồi quyền bất cứ lúc nào bằng nút Đăng xuất hoặc tại
       <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">myaccount.google.com/permissions</a>.
     </p>
   </section>
 </main>
+<script src="config.js"></script>
 <script src="shared.js"></script>
 <script src="options.js"></script>
 </body>

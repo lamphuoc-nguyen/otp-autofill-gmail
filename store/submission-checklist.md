@@ -35,6 +35,9 @@ bấm đăng nhập lại một lần. Đây là hành vi của Google, không p
 
 ## 2. Tạo OAuth client (làm trước khi nộp store)
 
+> Edge không hỗ trợ `chrome.identity.getAuthToken`, nên dùng client **Web application** +
+> `launchWebAuthFlow` + PKCE — chạy được trên cả Chrome và Edge.
+
 1. Mở <https://console.cloud.google.com> → **New Project** → đặt tên `OTP Autofill`.
 2. **APIs & Services → Library** → tìm **Gmail API** → **Enable**.
 3. **APIs & Services → OAuth consent screen**:
@@ -43,19 +46,21 @@ bấm đăng nhập lại một lần. Đây là hành vi của Google, không p
    - **Scopes → Add or remove scopes** → thêm `https://www.googleapis.com/auth/gmail.readonly`.
    - **Audience / Test users** → thêm email Gmail bạn sẽ dùng.
 4. **Credentials → Create credentials → OAuth client ID**:
-   - Application type: **Chrome Extension**.
-   - **Item ID**: `odkafeindiambcbpjgjclphcaipfdoen`
+   - Application type: **Web application**.
    - Name: `OTP Autofill`.
-5. Copy **Client ID** → dán vào `extension/manifest.json`:
+   - **Authorized redirect URIs** → thêm `https://odkafeindiambcbpjgjclphcaipfdoen.chromiumapp.org/`
+     (đúng từng ký tự, có dấu `/` ở cuối).
+5. Copy **Client ID** + **Client secret** → dán vào `extension/config.js`:
 
-```json
-"oauth2": {
-  "client_id": "1234567890-abcdef.apps.googleusercontent.com",
-  "scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
-}
+```js
+self.OTP_CONFIG = {
+  clientId: "1234567890-abcdef.apps.googleusercontent.com",
+  clientSecret: "GOCSPX-..."
+};
 ```
 
-> Dùng chung client ID này cho cả Chrome và Edge vì hai store thấy cùng một extension ID.
+> Dùng chung client này cho cả Chrome và Edge vì hai store thấy cùng một extension ID, nên
+> `chrome.identity.getRedirectURL()` trả về cùng một URL.
 
 ## 3. Chạy thử trước khi nộp
 
@@ -66,11 +71,13 @@ bấm đăng nhập lại một lần. Đây là hành vi của Google, không p
 - [ ] Trong 5 phút: bấm Alt+Shift+O → mã phải được điền và copy.
 - [ ] Vào **Cài đặt** → **Thử lấy mã ngay** → thấy "Kết nối OK".
 - [ ] Thử thêm trang demo ở chế độ **6 ô riêng lẻ** (checkbox trong `store/demo/otp-demo.html`).
-- [ ] `npm test` → 39 test pass.
+- [ ] `npm test` → 41 test pass.
 - [ ] Kiểm tra Service Worker không có lỗi trong `chrome://extensions` → *service worker* → *Errors*.
 
-Nếu bước đăng nhập báo `bad client id`: client ID trong manifest chưa khớp với extension ID, hoặc
-chưa reload extension sau khi sửa manifest.
+Nếu bước đăng nhập báo `bad client id` / `invalid_client`: `clientId` hoặc `clientSecret` trong
+`extension/config.js` chưa đúng, hoặc chưa reload extension sau khi sửa. Nếu báo
+`redirect_uri_mismatch`: Authorized redirect URI trong Google Cloud Console chưa khớp
+`https://odkafeindiambcbpjgjclphcaipfdoen.chromiumapp.org/`.
 
 ## 4. Đóng gói
 
@@ -151,7 +158,9 @@ người dùng hiện có và phải tạo OAuth client mới.
 
 ## 9. Checklist trước khi bấm Submit
 
-- [ ] `manifest.json`: `version` mới, `client_id` thật (không còn `REPLACE_WITH_YOUR_CLIENT_ID`).
+- [ ] `manifest.json`: `version` mới (tăng so với bản đã nộp).
+- [ ] `extension/config.js`: đã điền `clientId` + `clientSecret` thật (không còn `REPLACE_WITH_`).
+- [ ] Google Cloud Console: Authorized redirect URI đúng `https://odkafeindiambcbpjgjclphcaipfdoen.chromiumapp.org/`.
 - [ ] Zip **không** chứa `keys/`, `dist/`, file `.md`, `.map`.
 - [ ] Đã thử cài từ chính tệp zip (giải nén ra thư mục tạm → Load unpacked) và chạy được.
 - [ ] Không có `console.log` lộ token hoặc nội dung thư.

@@ -5,7 +5,7 @@
  *   - Tách mã OTP bằng thuật toán chấm điểm (không lấy số đầu tiên gặp được)
  * Không gửi dữ liệu đi đâu ngoài gmail.googleapis.com.
  * ========================================================================= */
-importScripts("shared.js");
+importScripts("config.js", "shared.js");
 
 const GMAIL_BASE = "https://gmail.googleapis.com/gmail/v1/users/me";
 const MAX_LISTED = 30;       // số thư tối đa lấy từ Gmail
@@ -28,11 +28,8 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   if (!stored || !stored.settings) {
     await chrome.storage.local.set({ settings: DEFAULT_SETTINGS });
   }
-  if (details.reason === "install") {
-    const clientId = chrome.runtime.getManifest().oauth2 && chrome.runtime.getManifest().oauth2.client_id;
-    if (!clientId || clientId.indexOf("REPLACE_WITH_YOUR_CLIENT_ID") === 0) {
-      chrome.runtime.openOptionsPage();
-    }
+  if (details.reason === "install" && !OtpAuth.isConfigured()) {
+    chrome.runtime.openOptionsPage();
   }
 });
 
@@ -59,15 +56,17 @@ async function handleMessage(msg) {
 }
 
 async function authStatus() {
+  const configured = OtpAuth.isConfigured();
   try {
     await OtpAuth.getToken(false);
   } catch (err) {
-    return { ok: true, authorized: false };
+    return { ok: true, authorized: false, configured: configured };
   }
   const profile = await chrome.storage.local.get("profile");
   return {
     ok: true,
     authorized: true,
+    configured: configured,
     email: (profile && profile.profile && profile.profile.email) || ""
   };
 }

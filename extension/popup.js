@@ -51,11 +51,13 @@ async function signIn() {
     await OtpAuth.getToken(true);
   } catch (err) {
     const msg = String((err && err.message) || err);
-    if (/client id|invalid_client|bad client/i.test(msg)) {
+    if (/chưa được cấu hình|invalid_client|client id|bad client/i.test(msg)) {
       setStatus(
-        "Chưa cấu hình OAuth client ID trong manifest.json — xem hướng dẫn trong README.",
+        "OAuth client chưa đúng: kiểm tra clientId/clientSecret trong extension/config.js và redirect URI trong Google Cloud Console (xem README).",
         "error"
       );
+    } else if (/huỷ|cancel/i.test(msg)) {
+      setStatus("Bạn đã huỷ đăng nhập. Bấm lại để thử.", "error");
     } else {
       setStatus("Không đăng nhập được: " + msg, "error");
     }
@@ -231,12 +233,10 @@ optionsLink.addEventListener("click", (e) => {
 });
 
 async function init() {
-  const manifest = chrome.runtime.getManifest();
-  const clientId = (manifest.oauth2 && manifest.oauth2.client_id) || "";
-  if (!clientId || clientId.indexOf("REPLACE_WITH_YOUR_CLIENT_ID") === 0) {
+  if (!OtpAuth.isConfigured()) {
     setSignedOut();
     setStatus(
-      "Chưa cấu hình OAuth client ID. Mở manifest.json, thay oauth2.client_id bằng client ID của bạn (xem README, Phần 1), rồi reload extension.",
+      "Chưa cấu hình OAuth client. Mở extension/config.js, điền clientId + clientSecret (xem README, Phần 1), rồi reload extension.",
       "error"
     );
     return;

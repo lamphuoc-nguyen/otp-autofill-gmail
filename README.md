@@ -19,7 +19,7 @@ E:\OTPgetter\
 ├── store\
 │   ├── listing-vi.md · listing-en.md
 │   ├── permissions.md         ← giải trình quyền + bảng Data usage
-│   ├── privacy-policy.html    ← tải lên hosting công khai khi nộp store
+│   ├── privacy-policy.html    ← nguồn của https://otp-autofill-privacy.vercel.app
 │   ├── submission-checklist.md← ★ đọc cái này trước khi publish
 │   └── demo\otp-demo.html     ← trang giả lập để thử và chụp screenshot
 ├── tools\
@@ -88,7 +88,13 @@ Edge và bản dev trên máy.
    - **Authorized redirect URIs → Add URI**:
      `https://odkafeindiambcbpjgjclphcaipfdoen.chromiumapp.org/`
      (đúng từng ký tự, có dấu `/` ở cuối — đây là `chrome.identity.getRedirectURL()`)
-5. Copy **Client ID** và **Client secret**, dán vào `extension/config.js`:
+5. Copy **Client ID** và **Client secret**, rồi tạo `extension/config.js` từ mẫu:
+
+```powershell
+Copy-Item extension\config.example.js extension\config.js
+```
+
+Mở `extension/config.js` và điền:
 
 ```js
 self.OTP_CONFIG = {
@@ -96,6 +102,9 @@ self.OTP_CONFIG = {
   clientSecret: "GOCSPX-..."
 };
 ```
+
+> `config.js` nằm trong `.gitignore` để client secret không bị commit. Khi build, tệp này vẫn
+> được đóng vào zip (extension cài trên máy người dùng buộc phải có để đăng nhập).
 
 > Client secret nằm trong gói extension nên ai cài cũng đọc được — nhưng nó không đủ để mạo danh
 > người dùng: luồng dùng PKCE và redirect URI cố định, và mỗi người vẫn phải tự đăng nhập. Đây là
@@ -145,6 +154,15 @@ gồm cả shadow DOM và `contenteditable`.
 Hướng dẫn đầy đủ từng bước (đăng ký tài khoản dev, listing, screenshot, Data usage, thời gian
 duyệt): **`store/submission-checklist.md`**.
 
+Privacy policy đã deploy sẵn tại <https://otp-autofill-privacy.vercel.app>.
+Khi sửa `store/privacy-policy.html`, cập nhật bản công khai bằng:
+
+```powershell
+npm run deploy:privacy
+```
+
+Lần đầu chạy lệnh này cần đăng nhập Vercel (`npx vercel login`).
+
 Ba mức phát hành, chọn theo nhu cầu:
 
 | Mức | Cần gì | Phù hợp |
@@ -165,7 +183,7 @@ Ba mức phát hành, chọn theo nhu cầu:
 - Nội dung thư và mã OTP xử lý trong bộ nhớ, không ghi đĩa, không ghi log, không gửi cho ai.
 - Dữ liệu lưu cục bộ duy nhất: email tài khoản + cài đặt (`chrome.storage.local`).
 - Đăng xuất là thu hồi token ngay; hoặc thu hồi tại <https://myaccount.google.com/permissions>.
-- Chính sách đầy đủ: `store/privacy-policy.html`.
+- Chính sách đầy đủ: <https://otp-autofill-privacy.vercel.app> (nguồn: `store/privacy-policy.html`).
 
 ## Bảo mật khoá
 

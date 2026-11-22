@@ -50,7 +50,11 @@ bấm đăng nhập lại một lần. Đây là hành vi của Google, không p
    - Name: `OTP Autofill`.
    - **Authorized redirect URIs** → thêm `https://odkafeindiambcbpjgjclphcaipfdoen.chromiumapp.org/`
      (đúng từng ký tự, có dấu `/` ở cuối).
-5. Copy **Client ID** + **Client secret** → dán vào `extension/config.js`:
+5. Copy **Client ID** + **Client secret** → tạo `extension/config.js` từ mẫu rồi điền:
+
+```powershell
+Copy-Item extension\config.example.js extension\config.js
+```
 
 ```js
 self.OTP_CONFIG = {
@@ -58,6 +62,8 @@ self.OTP_CONFIG = {
   clientSecret: "GOCSPX-..."
 };
 ```
+
+> `config.js` đã nằm trong `.gitignore` (chứa client secret) nhưng vẫn được đóng vào zip khi build.
 
 > Dùng chung client này cho cả Chrome và Edge vì hai store thấy cùng một extension ID, nên
 > `chrome.identity.getRedirectURL()` trả về cùng một URL.
@@ -103,7 +109,7 @@ Mỗi lần nộp lại **phải tăng `version`** trong `manifest.json` (ví d�
    - Mục đích duy nhất: copy từ `store/permissions.md` mục 1.
    - Giải trình từng quyền: copy bảng ở mục 2.
    - Data usage: khai như mục 5 trong `store/permissions.md`.
-   - **Privacy policy URL**: URL công khai của `store/privacy-policy.html`.
+   - **Privacy policy URL**: <https://otp-autofill-privacy.vercel.app>
 5. **Distribution**: Public / Unlisted / Private.
    - Muốn thử nghiệm trước: chọn **Private** + danh sách trusted testers.
 6. **Submit for review**. Với quyền Gmail, thời gian duyệt thường 3–14 ngày.
@@ -124,7 +130,7 @@ Mỗi lần nộp lại **phải tăng `version`** trong `manifest.json` (ví d�
    - Store logo 300×300.
    - Screenshot 1280×800 hoặc 640×480.
    - Small promo tile 440×280.
-4. **Privacy policy URL** + phần "Data collection" như mục 6 của `store/permissions.md`.
+4. **Privacy policy URL**: <https://otp-autofill-privacy.vercel.app> + phần "Data collection" như mục 6 của `store/permissions.md`.
 5. Submit. Duyệt thường 1–7 ngày.
 
 > Edge cũng gọi Gmail API bằng cùng OAuth client, nên cửa ải xác minh ở mục 7 áp dụng y hệt.
@@ -135,12 +141,13 @@ Chỉ làm khi bạn thật sự muốn phát hành công khai.
 
 - [ ] OAuth consent screen → **Publish app** (chuyển từ Testing sang In production).
 - [ ] Chuẩn bị:
-  - Privacy policy tại domain bạn sở hữu (GitHub Pages, Cloudflare Pages… đều được).
+  - Privacy policy: đã có tại <https://otp-autofill-privacy.vercel.app> (nguồn `store/privacy-policy.html`).
   - Trang chủ ứng dụng mô tả chức năng (một trang HTML là đủ).
   - Video demo (YouTube unlisted) quay toàn bộ luồng OAuth: bấm đăng nhập → màn hình consent
     hiển thị đúng scope `gmail.readonly` → popup điền mã.
   - Giải trình vì sao cần restricted scope và vì sao không dùng scope hẹp hơn.
-- [ ] **Verify domain** trong Google Cloud Console (Search Console) cho domain của privacy policy.
+- [ ] **Verify domain** trong Google Cloud Console (Search Console): thêm property
+      `otp-autofill-privacy.vercel.app`, xác minh bằng tệp HTML đặt trong `site/` rồi deploy lại.
 - [ ] Nộp **OAuth verification** trong Cloud Console → chờ email của Google (2–8 tuần).
 - [ ] **CASA Tier 2**: chọn self-scan (nếu đủ điều kiện) hoặc thuê lab được Google uỷ quyền.
       Nộp báo cáo, gia hạn hằng năm.

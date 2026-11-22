@@ -66,4 +66,4 @@ Ba cam kết bắt buộc — chọn hết:
 - **Dữ liệu thu thập:** địa chỉ email tài khoản, nội dung thư trong cửa sổ thời gian đã đặt (chỉ trong bộ nhớ).
 - **Lưu trữ:** cục bộ, `chrome.storage.local`; không có backend.
 - **Chia sẻ với bên thứ ba:** không.
-- **Chính sách quyền riêng tư:** URL công khai của `store/privacy-policy.html`.
+- **Chính sách quyền riêng tư:** <https://otp-autofill-privacy.vercel.app>

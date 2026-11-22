@@ -10,6 +10,8 @@
     "test:fetch": "node tools/test-fetch.mjs",
     "test:dom": "node tools/test-dom.mjs",
     "build": "powershell -ExecutionPolicy Bypass -File tools/build.ps1",
+    "site": "node tools/build-site.mjs",
+    "deploy:privacy": "node tools/build-site.mjs && npx --yes vercel@latest site --prod --yes",
     "icons": "node tools/gen-icons.mjs",
     "key": "node tools/gen-key.mjs"
   },

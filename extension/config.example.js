@@ -1,5 +1,13 @@
 /**
- * CẤU HÌNH OAuth — sửa 2 dòng dưới đây.
+ * MẪU CẤU HÌNH OAuth.
+ *
+ * Sao chép tệp này thành `extension/config.js` rồi điền 2 giá trị thật:
+ *
+ *     Copy-Item extension\config.example.js extension\config.js
+ *
+ * `config.js` KHÔNG được commit (đã có trong .gitignore) vì chứa client secret.
+ * `config.js` vẫn được đóng vào tệp .zip khi build — điều này là bình thường,
+ * vì extension cài trên máy người dùng buộc phải có client ID/secret để đăng nhập.
  *
  * Tạo OAuth client loại "Web application" trong Google Cloud Console
  * (Credentials → Create credentials → OAuth client ID → Web application),

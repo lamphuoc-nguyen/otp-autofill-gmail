@@ -6,6 +6,13 @@ dist/
 
 node_modules/
 
+# Cấu hình OAuth thật (chứa client secret). Dùng config.example.js làm mẫu.
+extension/config.js
+
+# Vercel CLI: thông tin project liên kết, không cần commit
+.vercel/
+site/.vercel/
+
 # Bản v1 (Apps Script): chứa SECRET_KEY thật trong popup.js/Code.gs.
 # Giữ trên máy, không đưa lên repo.
 gmail-otp-personal/

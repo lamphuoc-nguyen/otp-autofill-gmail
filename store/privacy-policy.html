@@ -45,7 +45,7 @@
   <tr>
     <td>Địa chỉ email tài khoản Google và mã truy cập (OAuth token)</td>
     <td>Xác định bạn đang đăng nhập tài khoản nào và gọi Gmail API thay mặt bạn</td>
-    <td>Token do trình duyệt quản lý (<code>chrome.identity</code>); email được lưu cục bộ để hiển thị trong popup</td>
+    <td>Token được lưu cục bộ bằng <code>chrome.storage.local</code>; email được lưu cục bộ để hiển thị trong popup</td>
   </tr>
   <tr>
     <td>Nội dung thư trong Gmail (tiêu đề, người gửi, nội dung văn bản) — chỉ trong khoảng thời gian bạn chọn, mặc định 5 phút gần nhất</td>
@@ -78,7 +78,7 @@
 </p>
 <ul>
   <li><code>gmail.googleapis.com</code> — Gmail API, quyền <code>gmail.readonly</code> (chỉ đọc).</li>
-  <li><code>oauth2.googleapis.com</code> — dùng để thu hồi token khi bạn bấm “Đăng xuất”.</li>
+  <li><code>oauth2.googleapis.com</code> — đổi mã uỷ quyền lấy token, làm mới token và thu hồi token khi bạn bấm “Đăng xuất”.</li>
 </ul>
 <p>
   Việc xử lý dữ liệu phía Google tuân theo
@@ -97,8 +97,9 @@
 
 <h2>5. Bảo mật</h2>
 <p>
-  Extension yêu cầu đúng một quyền Gmail ở mức chỉ đọc. Token được lưu trong kho token bảo vệ của
-  trình duyệt, không nằm trong mã nguồn hay tệp cấu hình. Mã OTP không bao giờ được ghi ra đĩa.
+  Extension yêu cầu đúng một quyền Gmail ở mức chỉ đọc. Token được lưu cục bộ trong kho dữ liệu
+  riêng của extension (<code>chrome.storage.local</code>), không nằm trong mã nguồn hay tệp cấu hình,
+  và bị xoá khi bạn đăng xuất hoặc gỡ extension. Mã OTP không bao giờ được ghi ra đĩa.
 </p>
 <div class="note">
   Lưu ý: extension tự động điền mã vào ô nhập của trang web bạn đang mở. Chỉ sử dụng extension trên
@@ -116,7 +117,7 @@
 
 <h2>8. Liên hệ</h2>
 <p>
-  Câu hỏi về quyền riêng tư: <a href="mailto:YOUR_EMAIL@example.com">YOUR_EMAIL@example.com</a>
+  Câu hỏi về quyền riêng tư: <a href="mailto:120574win@gmail.com">120574win@gmail.com</a>
 </p>
 
 <hr />
@@ -129,7 +130,7 @@
   stored with <code>chrome.storage.local</code> and removed when the extension is uninstalled. Users
   can revoke access at any time from the extension or at
   <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
-  Contact: YOUR_EMAIL@example.com.
+  Contact: 120574win@gmail.com.
 </p>
 
 </main>

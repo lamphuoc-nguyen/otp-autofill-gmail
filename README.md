@@ -119,11 +119,40 @@ self.OTP_CONFIG = {
 1. `chrome://extensions` (hoặc `edge://extensions`) → bật **Developer mode** → **Load unpacked**
    → chọn thư mục `extension`.
 2. Bấm icon extension → **Đăng nhập bằng Google** → chọn tài khoản → **Cho phép**.
-3. Mở `store/demo/otp-demo.html` để thử.
+3. Mở trang demo (xem bên dưới).
 4. Gửi cho chính mình một email có nội dung `Mã xác thực của bạn là 123456`.
 5. Trong vòng 5 phút: bấm vào ô mã trên trang demo → **Alt + Shift + O**.
 
 Mã phải được điền vào ô, đồng thời nằm trong clipboard.
+
+### Chạy trang demo
+
+```powershell
+npm run demo       # → http://localhost:5173/
+```
+
+Phải mở bằng `http://localhost` chứ không phải `file://` — Chrome/Edge không cho extension chèn
+script vào trang `file://`. Nếu muốn mở trực tiếp file thì phải bật **Allow access to file URLs**
+trong phần chi tiết extension.
+
+Trang demo có 4 kiểu ô nhập để thử từng nhánh nhận diện (chuyển bằng radio ở cuối card):
+
+| Kiểu | Nhánh được test |
+|---|---|
+| Một ô, `autocomplete="one-time-code"` | ưu tiên `one-time-code` |
+| Sáu ô 1 ký tự | dãy ô OTP kiểu SMS |
+| contenteditable | khung soạn thảo của framework |
+| Trong shadow DOM | widget đặt trong open shadow root |
+
+### Test bằng trang thật
+
+Mọi trang có ô nhập mã đều dùng được. Mở DevTools → Console và dán:
+
+```js
+document.body.insertAdjacentHTML("beforeend", '<input id="otp" autocomplete="one-time-code" style="font-size:24px;padding:12px">');
+```
+
+Sau đó bấm vào ô vừa tạo → **Alt + Shift + O**.
 
 ## Phần 3 — Dùng hằng ngày
 
@@ -203,6 +232,7 @@ mới và toàn bộ người dùng cũ không nhận được cập nhật. Sao
 | `Không có mã OTP mới trong 5 phút qua` | Thư cũ hơn cửa sổ thời gian → tăng trong Cài đặt; hoặc thư nằm ngoài hộp thư đến và đang bật *Chỉ hộp thư đến* |
 | Đăng nhập lại mỗi tuần | Đúng hành vi của OAuth app ở chế độ **Testing** (refresh token 7 ngày) |
 | Không điền được, chỉ copy | Trang hệ thống (chrome://, edge://, PDF, store) không cho chèn script → Ctrl+V |
+| Mở demo bằng `file://` thì không điền | Chrome/Edge chặn script injection trên `file://` → dùng `npm run demo` (http://localhost:5173) hoặc bật *Allow access to file URLs* |
 | Popup báo lỗi mạng | Gmail API không truy cập được: kiểm tra mạng/proxy/firewall |
 | Ô OTP nằm trong **closed** shadow root | Trình duyệt không cho truy cập — copy mã rồi dán tay |
 | OTP dạng chữ-số có dấu gạch (`ABC-123456`) | Chưa hỗ trợ nhóm có dấu phân cách — copy mã rồi dán tay |

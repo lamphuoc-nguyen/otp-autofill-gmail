@@ -76,6 +76,11 @@
              aria-label="Mã xác thực" data-placeholder="A1B2C3"></div>
       </div>
 
+      <div id="shadowWrap" hidden>
+        <label>Mã xác thực (trong shadow DOM)</label>
+        <div id="shadowHost"></div>
+      </div>
+
       <button type="submit">Xác nhận</button>
       <div class="result" id="result"></div>
     </form>
@@ -85,6 +90,7 @@
       <label><input type="radio" name="mode" value="single" checked /> Một ô, autocomplete=one-time-code</label>
       <label><input type="radio" name="mode" value="boxes" /> Sáu ô 1 ký tự</label>
       <label><input type="radio" name="mode" value="editable" /> contenteditable</label>
+      <label><input type="radio" name="mode" value="shadow" /> Trong shadow DOM</label>
       <div class="hint">Bấm vào ô mã, rồi bấm Alt + Shift + O.</div>
     </div>
   </main>
@@ -94,7 +100,15 @@
   const singleWrap = document.getElementById("singleWrap");
   const boxesWrap = document.getElementById("boxesWrap");
   const editableWrap = document.getElementById("editableWrap");
+  const shadowWrap = document.getElementById("shadowWrap");
   const result = document.getElementById("result");
+
+  /* Ô nhập nằm trong open shadow root — giống widget của nhiều framework. */
+  const shadowRoot = document.getElementById("shadowHost").attachShadow({ mode: "open" });
+  shadowRoot.innerHTML =
+    '<style>input{width:100%;padding:12px 14px;font:600 20px/1.2 ui-monospace,Consolas,monospace;' +
+    'letter-spacing:.22em;text-align:center;border:1px solid #e5e7eb;border-radius:9px;background:#fafafa;}</style>' +
+    '<input id="shadowOtp" autocomplete="one-time-code" inputmode="text" maxlength="8" placeholder="A1B2C3" />';
 
   function currentMode() {
     const checked = form.querySelector('input[name="mode"]:checked');
@@ -106,6 +120,7 @@
     singleWrap.hidden = mode !== "single";
     boxesWrap.hidden = mode !== "boxes";
     editableWrap.hidden = mode !== "editable";
+    shadowWrap.hidden = mode !== "shadow";
     result.textContent = "";
   }
 
@@ -121,6 +136,8 @@
       value = Array.from(boxesWrap.querySelectorAll("input")).map((i) => i.value).join("");
     } else if (mode === "editable") {
       value = editableWrap.querySelector(".editable").textContent.trim();
+    } else if (mode === "shadow") {
+      value = shadowRoot.getElementById("shadowOtp").value;
     } else {
       value = document.getElementById("otp").value;
     }

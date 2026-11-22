@@ -139,17 +139,50 @@ shadow DOM — đều ở trạng thái đã điền mã.
 
 ## 6. Edge Add-ons
 
-1. Đăng ký **Microsoft Partner Center** → chương trình **Microsoft Edge** — miễn phí:
-   <https://partner.microsoft.com/dashboard/microsoftedge>
-2. **New extension** → upload cùng tệp `.zip`.
-3. Điền listing như bản Chrome (dùng `store/listing-vi.md`), thêm:
-   - Store logo 300×300 → `store/assets/logo-300x300.png` (sinh bằng `npm run assets`).
-   - Screenshot 1280×800 hoặc 640×480.
-   - Small promo tile 440×280 → `store/assets/promo-440x280.png`.
-4. **Privacy policy URL**: <https://otp-autofill-privacy.vercel.app> + phần "Data collection" như mục 6 của `store/permissions.md`.
-5. Submit. Duyệt thường 1–7 ngày.
+### 6.1 Đăng ký Microsoft Edge program (bắt buộc, làm trước)
 
-> Edge cũng gọi Gmail API bằng cùng OAuth client, nên cửa ải xác minh ở mục 7 áp dụng y hệt.
+Miễn phí. Không có nút "Create new extension" cho tới khi enroll xong — nếu Partner Center đưa bạn
+vào **Account settings** thì đó chính là bước này.
+
+1. Vào <https://partner.microsoft.com/dashboard/microsoftedge/public/login> → đăng nhập bằng
+   **Microsoft account** (Outlook/Hotmail/GitHub). Không dùng email công ty/school.
+2. **Account settings → Programs** → thẻ **Microsoft Edge** → **Get started**
+   (hoặc form *Microsoft Edge Developer Account Registration* tự mở).
+3. Điền form:
+   - **Account country/region**: Việt Nam
+   - **Account type**: **Individual** (xác minh nhanh). *Company* cần DUNS + giấy tờ pháp lý +
+     approver → mất vài ngày đến vài tuần.
+   - **Publisher display name**: tên hiển thị công khai. **Sau khi enroll không đổi được** — chọn kỹ.
+   - **Contact info**: email + điện thoại của bạn
+   - Tick *I accept the terms and conditions* → **Finish**
+4. Nhận email xác nhận. Có thể tạo extension ngay cả khi verification đang Pending.
+
+### 6.2 Tạo extension
+
+1. Partner Center → **Home** (góc trên trái) → mục **Workspaces** → bấm thẻ **Edge**
+   → trang **Overview** → **+ Create new extension**.
+2. Kéo thả `dist/otp-autofill-gmail-2.0.0.zip` vào ô *Drag your package here*.
+3. **Availability**:
+   - **Visibility**: `Public` hoặc `Hidden`. Edge **không có** mức "Unlisted" — `Hidden` = ẩn khỏi
+     tìm kiếm, chỉ cài được bằng URL listing (giống Unlisted). Chọn `Hidden` lúc này, chuyển
+     `Public` sau khi xong OAuth verification.
+   - **Markets**: mặc định tất cả.
+4. **Properties**: Category = Productivity; Website/Support contact = tuỳ chọn.
+5. **Privacy**: Single purpose + giải trình từng quyền + remote code = No + Data usage
+   (mục 5 của `store/permissions.md`) + **Privacy Policy URL**:
+   <https://otp-autofill-privacy.vercel.app>
+6. **Store listings** → *Edit details* cho từng ngôn ngữ:
+   - Extension name (lấy từ `manifest.json`), Description (250–10.000 ký tự — dùng `store/listing-vi.md`),
+   - **Extension logo** 300×300 → `store/assets/logo-300x300.png`
+   - **Small promotional tile** 440×280 → `store/assets/promo-440x280.png`
+   - **Screenshots**: tối đa 6 ảnh, 640×480 hoặc 1280×800 → `store/assets/screenshots/*.png`
+   - **Search terms**: tối đa 7 cụm, mỗi cụm ≤ 30 ký tự, tổng ≤ 21 từ
+7. **Notes for certification**: dán nội dung mục *Reviewer notes* trong `store/listing-vi.md`.
+8. **Publish**. Duyệt tối đa 7 ngày làm việc.
+
+> Edge gọi Gmail API bằng cùng OAuth client, nên cửa ải xác minh ở mục 7 áp dụng y hệt:
+> bản `Public` khi OAuth Google còn ở chế độ Testing sẽ khiến người dùng khác bị chặn
+> `access_denied` khi đăng nhập.
 
 ## 7. OAuth verification + CASA (chỉ cần cho đường C)
 

@@ -2,6 +2,7 @@
  * Sinh ảnh dùng cho hồ sơ cửa hàng (Edge Add-ons / Chrome Web Store).
  *
  *   store/assets/logo-300x300.png   ← logo store của Edge (bắt buộc 300×300)
+ *   store/assets/logo-120x120.png   ← logo cho trang Branding của Google (khuyến nghị 120×120)
  *   store/assets/promo-440x280.png  ← small promo tile (Chrome + Edge)
  *   store/assets/icon-128x128.png   ← icon cửa hàng Chrome (trong zip đã có, copy ra cho tiện)
  *
@@ -19,6 +20,7 @@ mkdirSync(outDir, { recursive: true });
 
 const files = [
   ["logo-300x300.png", renderIcon(300)],
+  ["logo-120x120.png", renderIcon(120)],
   ["promo-440x280.png", renderPromo(440, 280)],
   ["icon-128x128.png", renderIcon(128)]
 ];

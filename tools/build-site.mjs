@@ -47,3 +47,9 @@ if (fs.existsSync(logo)) {
 } else {
   console.warn("Bỏ qua logo (không thấy store/assets/logo-300x300.png)");
 }
+
+const logo120 = path.join(root, "store", "assets", "logo-120x120.png");
+if (fs.existsSync(logo120)) {
+  fs.copyFileSync(logo120, path.join(outDir, "logo-120.png"));
+  console.log("site/logo-120.png <- store/assets/logo-120x120.png");
+}

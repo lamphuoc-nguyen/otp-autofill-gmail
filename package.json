@@ -18,6 +18,7 @@
     "demo": "node tools/serve-demo.mjs",
     "shots": "node tools/capture-screenshots.mjs",
     "video": "node tools/record-demo-video.mjs",
+    "check:edge": "node tools/check-edge-status.mjs",
     "check:i18n": "node tools/check-i18n.mjs",
     "key": "node tools/gen-key.mjs"
   },

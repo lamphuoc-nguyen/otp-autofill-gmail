@@ -20,16 +20,47 @@ Yêu cầu của Google (bắt buộc, nếu thiếu sẽ bị reject):
 
 1. Cài extension bản mới nhất (`dist/otp-autofill-gmail-2.0.1-edge.zip` → Edge Add-ons, hoặc
    load unpacked `extension/` cho bản local).
-2. Mở 1 tab trống, vào **DevTools → Console**, chạy:
-   ```js
-   document.body.insertAdjacentHTML("beforeend", '<input id="otp" autocomplete="one-time-code" style="font-size:24px;padding:12px">');
+2. Mở trang có sẵn ô nhập mã (đã làm sẵn, không cần DevTools):
    ```
-   → sẽ có ô nhập mã trên trang.
-3. Gửi email tới **chính tài khoản Gmail đang định dùng để quay** với nội dung:
+   npm run demo
+   → http://localhost:5173/otp-field.html
+   ```
+   Trang này chỉ có 1 ô "Mã xác thực" (`autocomplete="one-time-code"`) — quay rất gọn.
+   *(Phương án thay thế: dán vào Console của 1 trang bất kỳ
+   `document.body.insertAdjacentHTML("beforeend", '<input id="otp" autocomplete="one-time-code">');`)*
+3. Gửi email tới **chính tài khoản Gmail định dùng để quay** với nội dung:
    ```
    Mã xác thực của bạn là 123456
    ```
 4. **Sign out** extension trước khi quay (để video thấy trọn luồng đăng nhập).
+
+### Lời thoại tiếng Anh (đọc theo, ~40 giây)
+
+> **Mở đầu (popup):**
+> *"This is OTP Autofill for Gmail. It reads the most recent one-time password from your own
+> Gmail account and fills it into the verification-code field of the page you are viewing. It has
+> no server, no analytics and no advertising."*
+>
+> **Khi màn hình consent hiện ra:**
+> *"The extension asks for a single read-only scope for Gmail. It needs message content because
+> the verification code can be in the message body, not only in the subject. It never modifies,
+> sends or deletes mail."*
+>
+> **Sau khi cấp quyền, quay lại popup và bấm lấy mã:**
+> *"The extension read the newest message from the signed-in Gmail account, extracted the
+> one-time password 123456 and typed it into the verification-code field on the page. The code is
+> processed in memory only — nothing is stored, and nothing is sent to the developer."*
+>
+> **Khi bấm Đăng xuất:**
+> *"Signing out revokes the access token immediately, and the permission can also be revoked at
+> myaccount.google.com/permissions."*
+
+### Cách quay màn hình nhanh nhất (Windows)
+
+- `Win + Alt + R` → bắt đầu/dừng ghi (Windows Game Bar, không cần cài thêm).
+- Bấm `Win + Alt + Q` để dừng → file `.mp4` nằm trong `Videos\Captures`.
+- Muốn thu đúng vùng cửa sổ: dùng **OBS Studio** (miễn phí) → *Auto-Record / Display Capture*.
+- **Zoom vào thanh địa chỉ** khi đến consent screen (phải thấy `client_id=542113066943-flrjlc3l3mgpct1vuhm8u4g7fk9r66ks.apps.googleusercontent.com`).
 
 ### 1. Giới thiệu (10 giây)
 

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trang nhập mã xác thực — demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f8fafc; color: #0f172a;
+  }
+  .card {
+    width: 360px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 28px 26px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  h1 { font-size: 19px; margin: 0 0 6px; }
+  p.sub { margin: 0 0 18px; color: #64748b; font-size: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input {
+    width: 100%; padding: 12px 14px; font-size: 24px; letter-spacing: 0.3em; text-align: center;
+    border: 1px solid #cbd5e1; border-radius: 10px; font-family: ui-monospace, Consolas, monospace;
+  }
+  input:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+  button {
+    margin-top: 16px; width: 100%; padding: 11px; border: 0; border-radius: 10px;
+    background: #2563eb; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .hint { margin-top: 14px; font-size: 12px; color: #94a3b8; text-align: center; }
+  .ok { margin-top: 14px; display: none; padding: 10px; border-radius: 8px; background: #ecfdf5;
+        color: #166534; font-size: 14px; text-align: center; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Xác thực tài khoản</h1>
+    <p class="sub">Mã xác thực 6 chữ số đã được gửi tới email của bạn.</p>
+    <label for="otp">Mã xác thực</label>
+    <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+           maxlength="8" placeholder="••••••" autofocus />
+    <button type="button" onclick="document.getElementById('ok').style.display='block'">Xác nhận</button>
+    <div class="ok" id="ok">✓ Mã hợp lệ</div>
+    <p class="hint">Nhấn Alt + Shift + O để extension tự điền mã.</p>
+  </main>
+</body>
+</html>

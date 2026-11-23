@@ -14,6 +14,9 @@ extension.zip
 *.lnk
 extension/**/*.zip
 
+# File xác minh Search Console (public, chỉ cần trên máy để deploy)
+site/google*.html
+
 # Vercel CLI: thông tin project liên kết, không cần commit
 .vercel/
 site/.vercel/

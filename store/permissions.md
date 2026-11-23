@@ -47,6 +47,16 @@ Dữ liệu duy nhất nhận từ mạng là phản hồi JSON của Gmail API.
 
 **Trả lời: KHÔNG chọn mục nào.**
 
+Câu trả lời bằng lời (dùng cho ô "explanation", nếu có):
+
+```
+The extension does not transfer any user data off the user's device. It reads the user's own
+Gmail messages through the Gmail API using the user's own OAuth token, within the time window
+the user configured, and processes them in memory only. There is no developer server, no backend
+database and no analytics, so the developer never sees message content, OTPs or email addresses.
+The only network requests go to Google's own endpoints.
+```
+
 Lý do (rất quan trọng — khai sai có thể bị coi là vi phạm):
 - Store định nghĩa *collection* = **truyền dữ liệu ra khỏi thiết bị người dùng tới server khác
   nơi dữ liệu vốn nằm**.

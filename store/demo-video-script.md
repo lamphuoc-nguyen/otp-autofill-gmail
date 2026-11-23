@@ -1,5 +1,10 @@
 # Script quay demo video cho Google OAuth verification
 
+> **Video tự động (đã có):** `store/assets/demo/otp-autofill-demo.mp4` (21 giây) — quay tự động bằng
+> `npm run video` (Chrome DevTools Protocol + ffmpeg), dùng cho trang chủ / cửa hàng.
+> **Video này KHÔNG dùng để nộp Google** vì không có màn hình consent Google thật.
+> Video cho Google vẫn phải quay tay theo script bên dưới (bắt buộc có consent screen thật).
+
 Yêu cầu của Google (bắt buộc, nếu thiếu sẽ bị reject):
 
 - Video **phải ở trên YouTube, để chế độ Unlisted** (không public).

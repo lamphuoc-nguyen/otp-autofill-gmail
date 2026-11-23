@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<title>OTP Autofill for Gmail</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; width: 1280px; height: 800px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 26px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #60a5fa 100%);
+    color: #fff; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .row { display: flex; align-items: center; gap: 26px; }
+  img.logo { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+  h1 { font-size: 52px; margin: 0; letter-spacing: -0.5px; }
+  .tag { font-size: 24px; opacity: .95; margin: 0; max-width: 900px; text-align: center; }
+  .chips { display: flex; gap: 14px; margin-top: 10px; }
+  .chip {
+    padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.28); font-size: 17px;
+  }
+  .foot { margin-top: 26px; font-size: 16px; opacity: .85; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <img class="logo" src="/logo.png" alt="" />
+    <h1>OTP Autofill for Gmail</h1>
+  </div>
+  <p class="tag">Tự lấy mã OTP mới nhất trong Gmail của chính bạn và điền vào ô nhập mã trên trang đang mở.</p>
+  <div class="chips">
+    <span class="chip">Không máy chủ</span>
+    <span class="chip">Không lưu mã</span>
+    <span class="chip">Không quảng cáo</span>
+    <span class="chip">Chỉ đọc Gmail</span>
+  </div>
+  <p class="foot">Microsoft Edge Add-ons · Google Chrome Web Store</p>
+</body>
+</html>

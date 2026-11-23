@@ -53,3 +53,12 @@ if (fs.existsSync(logo120)) {
   fs.copyFileSync(logo120, path.join(outDir, "logo-120.png"));
   console.log("site/logo-120.png <- store/assets/logo-120x120.png");
 }
+
+// Video demo (tạo bằng: npm run video)
+const video = path.join(root, "store", "assets", "demo", "otp-autofill-demo.mp4");
+if (fs.existsSync(video)) {
+  fs.copyFileSync(video, path.join(outDir, "demo.mp4"));
+  console.log("site/demo.mp4 <- store/assets/demo/otp-autofill-demo.mp4");
+} else {
+  console.warn("Bỏ qua video demo (chạy `npm run video` để tạo)");
+}

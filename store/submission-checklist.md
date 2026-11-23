@@ -74,9 +74,19 @@ Kết quả mong đợi:
 2. Verify domain trong **Search Console**: thêm property dạng URL-prefix
    `https://otp-autofill-privacy.vercel.app/` → dùng **HTML file verification**
    (Google cho tải file `googleXXXX.html` → đặt vào `site/` → `npm run deploy:privacy`).
-3. Quay lại Branding → **Verify Branding** (tự động, vài phút) → **Publish branding**
+   - File verify phải **trở về 200 trực tiếp** (không redirect) — kiểm tra bằng:
+     `Invoke-WebRequest https://otp-autofill-privacy.vercel.app/googleXXXX.html`
+   - Nên thêm **thêm property URL-prefix** `https://otp-autofill-privacy.vercel.app/home/`
+     (trùng đúng đường dẫn homepage). Google **dùng lại** file đã tải ở trên, không sinh file mới
+     → copy thêm 1 bản vào `site/home/` cũng được (không bắt buộc).
+   - Bắt buộc verify bằng **account là Project Owner/Editor** của project
+     (<https://console.cloud.google.com/iam-admin/iam?project=542113066943>).
+3. **Chờ 24–48h** rồi mới bấm **Verify Branding**. Lỗi *"The website of your home page URL … is
+   not registered to you"* là lỗi **đồng bộ hệ thống** — Google ghi rõ *"wait 24 hours before
+   retrying to allow our systems to update"*. Bấm sớm chắc chắn fail lại y hệt.
+4. Verify Branding pass (tự động, vài phút) → **Publish branding**
    (phải bấm trong 7 ngày kể từ khi verify pass).
-4. Kết quả: màn hình consent hiện **tên + logo app** thay vì chỉ tên miền.
+5. Kết quả: màn hình consent hiện **tên + logo app** thay vì chỉ tên miền.
    *(Màn hình "unverified" vẫn còn nếu chưa verify data access — đó là chuyện của đường D.)*
 
 ### 0b-ter. Brand verification bị fail ("Your branding is not being shown to users")
@@ -85,7 +95,7 @@ Google liệt kê các lỗi cụ thể ngay dưới tiêu đề. Đọc đúng 
 
 | Lỗi thường gặp | Cách sửa |
 |---|---|
-| *"Domain ownership could not be verified"* / *"homepage domain is not verified"* | Verify trong **Search Console** (bước 2 ở trên) bằng đúng account là Project Owner/Editor. Đây là nguyên nhân **số 1**. |
+| *"Domain ownership could not be verified"* / *"homepage domain is not verified"* / *"The website of your home page URL … is not registered to you"* | Verify trong **Search Console** (bước 2 ở trên) bằng đúng account là Project Owner/Editor, rồi **chờ 24–48h** trước khi bấm verify lại. Đây là nguyên nhân **số 1**. |
 | *"Homepage does not link to a privacy policy"* / *"privacy policy URL does not match"* | Link trên homepage phải là **URL tuyệt đối** `https://otp-autofill-privacy.vercel.app/` (không dùng `href="/"`), và **trùng khớp chính xác** với ô Privacy policy trong Branding. |
 | *"Privacy policy not accessible"* | Policy phải mở được không cần đăng nhập (đã tắt Vercel SSO protection) và phải nằm **cùng domain** với homepage. |
 | *"App name/logo issue"* | Tên phải có trên homepage; logo vuông, 120×120 chuẩn, ≤1MB, không chữ sai tên app. Nếu Google báo tên vi phạm trademark → đổi thành `OTP Autofill` (tên store listing vẫn giữ nguyên). |
